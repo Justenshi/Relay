@@ -1,41 +1,98 @@
-# Relay
+# Relay for Windows
 
-**Twitch multiview for Windows** · [Build from source](BUILD.md)
+Watch several Twitch channels in one window, pick the audio you want, and keep chat beside the action.
 
-Watch several channels in one room, move the action you care about to the foreground, and keep chat beside it.
+[**Download RelaySetup.exe**](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) · [Release notes](https://github.com/Justenshi/Relay/releases/latest) · [Build from source](BUILD.md) · [Report a bug](https://github.com/Justenshi/Relay/issues)
 
-[**Download RelaySetup.exe**](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe)　·　[Release notes](https://github.com/Justenshi/Relay/releases/latest)　·　[Report an issue](https://github.com/Justenshi/Relay/issues)
+> **Preview update** · YouTube, mixed rooms and video comments are in local testing. The download above installs the published Twitch version. The preview has a separate profile and does not receive automatic updates.
 
-![Relay watch room with channel search, playback controls and the Rewards sidebar](relay-home.png)
+[First room](#your-first-room) · [Audio and layout](#audio-and-layout) · [Twitch](#twitch-chat-and-rewards) · [YouTube](#youtube-preview) · [Comments](#video-comments) · [Troubleshooting](#troubleshooting)
 
-## Your first watch room
+![Relay watch room with search, playback controls and Rewards](relay-home.png)
 
-1. **Install Relay.** Close any running copy and run the installer. You’ll need 64-bit Windows, Edge WebView2 Runtime and .NET Framework 4.8. The installer is unsigned. Check its SHA-256 against the release notes before running it.
-2. **Add channels.** Enter a name or Twitch link and press **+**. In Discover, add several channels before returning to Watch room. Streams start muted.
-3. **Choose your audio.** Hover near the bottom of a stream and select **Listen only to this channel**. Its chat opens alongside the room.
-4. **Arrange the room.** Drag a video to reorder it. Resize from a lower corner to enter Free layout. Double-click the corner to restore the grid.
+## Your first room
 
-## Find rewards and notifications
+1. **Install.** Use 64-bit Windows with Edge WebView2 Runtime and .NET Framework 4.8. Close any running copy of Relay. Check the unsigned installer’s SHA-256 against the release notes before running it. Launch Relay from Start.
+2. **Add a channel.** Type a Twitch name or paste a channel URL into the top bar and press **+**. New players start muted.
+3. **Build a lineup.** Open **Discover**, choose a category and add several live channels. Return to **Watch room** to see them together.
+4. **Choose the sound.** Hover near the bottom edge of a player. Pick **Listen only to this channel** to silence the others and open the matching chat. You can switch chats independently afterward.
 
-| Control | What it opens |
+## Audio and layout
+
+| Goal | How |
 | --- | --- |
-| Inbox beside Stop all | My Drops, with Twitch progress and claim controls |
-| Bell beside Settings | Twitch notifications. Select the inbox in the Twitch header if the menu stays closed. |
-| Gift beside Chat | Rewards, including campaigns and badges you can pin |
-| Connect Twitch | Read-only access to followed channels |
+| Start the room | **Play all** starts the players and clears the active player limit. Some streams require a viewer prompt first. |
+| Take a break | **Pause all** keeps the players loaded. **Stop all** unloads them and keeps the lineup. |
+| Adjust one player | Hover over its speaker and move the volume slider. Press **M** for room mute. |
+| Rearrange | Hold the middle of a picture, move it over another tile and release after the layout preview shifts. Stay clear of player controls. |
+| Resize | Drag a corner to enter Free layout. Neighboring tiles share the space. Double-click the resize handle to restore the grid. |
+| Focus | Use the focus icon on a player. Press **Esc** to return to the grid. |
+| Float a stream | Select picture-in-picture. Drag the picture, resize at the edges and hover near the top for opacity and close controls. |
+| Save the room | Select the layers icon, name the preset and save it. Updating a preset replaces its previous lineup and layout. |
 
-Use your own Twitch account. Twitch may ask you to sign in separately for chat and inventory. Choose **Back to Relay** to return to the room.
+## Twitch chat and rewards
 
-## Set up alerts
+**Connect Twitch** authorizes read-only access to followed channels. Open **Following** to find who is live. Twitch may ask you to sign in separately for chat or inventory. Use **Back to Relay** to return to your room.
 
-In **Settings → Playback**, enable followed channels or favorites and choose **Test notification**. In **Rewards**, choose whether Relay should announce new campaigns and badges. Keep Relay running to receive alerts. Personal Twitch messages are available through the bell.
+- **Chat** opens the channel list. Select a channel and check its name above the conversation before typing.
+- **Heart** opens For You with followed channels, live streams and categories.
+- **Gift** opens Rewards. Star a campaign to find it again. Check its viewing requirements and deadline.
+- **Inbox** opens My Drops. Use the inventory to confirm your progress and claim available rewards. Opening multiple streams does not guarantee simultaneous credit.
+- **Bell** opens notifications. If Twitch shows its full account view, use the inbox in the Twitch header.
 
-![Playback preferences with live alerts and the Test notification button](relay-settings.png)
+In **Settings → Playback**, enable alerts for followed or favorite channels and try **Test notification**. The first check establishes which channels are already live. Keep Relay running for future alerts. Under **Rewards**, choose which campaign announcements you want.
+
+![Playback settings and notification options](relay-settings.png)
+
+## YouTube preview
+
+In the preview, select the red **YouTube** icon beside Following. The top search field now searches YouTube. Try a topic such as *nature documentary* and press **Enter**.
+
+![YouTube search with video duration, creator name, plus and queue buttons](relay-browse.png)
+
+| Action | Result |
+| --- | --- |
+| Hover over a thumbnail | A muted preview starts after a short delay. Move away to dismiss it. |
+| Click the thumbnail | Play inline and stay on the results page. Use **×** or **Esc** to close the player. |
+| Press **+** | Add the full video and enter the watch room. A check mark takes you back to an existing tile. |
+| Press the list icon | Queue a video to play when another YouTube video finishes. Open **Queue** to remove an item. |
+| Scroll down | Relay asks YouTube for more results. Use **Load more** if needed. |
+| Choose **Continue watching** | Resume a saved position from this PC. |
+
+### Build a mixed room
+
+1. Add a Twitch channel, select **YouTube**, then press **+** on a video. You can also paste a YouTube watch link directly into the top bar.
+2. Look for purple outlines on Twitch players and red outlines on YouTube players. Move tiles by dragging the picture. Use a corner to change the size.
+3. Use the mixer beside **Stop all** for individual levels. **Sync videos** aligns ready YouTube players to the focused video or the first ready video. This matches playback time once, so buffering can cause drift.
+4. Use the sidebar switch in the top bar to move chat and rewards to the other side. Relay remembers the choice.
+
+### Connect YouTube
+
+Open **YouTube account**, complete any available Google sign-in inside the account panel and choose **Back to Relay**. Check **Subscriptions**, **Channels** and **Playlists**. These depend on the YouTube session available to Relay. Browser sign-in may not carry over. Premium is shown only when detected. Some accounts or videos restrict embedded playback.
+
+## Video comments
+
+![Video selector and comment search beside two YouTube videos. Discussion text is illustrative.](relay-discussion.png)
+
+*The screenshot uses sample comments to protect viewer privacy.*
+
+1. Add a YouTube video and open **Chat → YouTube comments**, or press the speech bubble on the video’s control bar.
+2. Pick the video from the dropdown. Twitch chat stays separate. Switch back to **Twitch chat** to return to the selected channel.
+3. Use **Load more comments** to fetch another batch. Search filters only what has loaded. Select a thread’s reply button to read available replies.
+4. Select a timestamp such as **1:32** to jump to that point in the selected video. Start the player first.
+5. Use the circular arrow to refresh. Comments are read-only and depend on what YouTube makes available.
 
 ## Troubleshooting
 
-- **A stream stays paused.** Try Play all. Check the tile for a Twitch sign-in or audience prompt. Offline channels cannot start.
-- **No Windows banner.** Check Do Not Disturb and Windows notification settings. The first check establishes which channels are already live.
-- **Updating Relay.** Close Relay and run the latest installer. Your room and preferences stay on this PC.
+| Symptom | Try this |
+| --- | --- |
+| No YouTube tab | Check the version. The public installer currently provides the Twitch release. |
+| A player stays paused | Select **Play all**, then check the tile for a sign-in, audience or playback prompt. |
+| A tile will not move | Exit focus or fullscreen. With two or more tiles, drag from the center away from buttons and the timeline. |
+| Empty comments | Clear the search, check the video selection and refresh. The creator may have disabled comments. |
+| High system usage | Enable **Eco mode** first. An active player limit or lower background quality can further reduce load. |
+| Missing notifications | Check Windows notification settings and Do Not Disturb, then run **Test notification**. |
 
-When reporting bugs, include the Relay version and steps to reproduce. Remove personal details and sign-in codes from screenshots.
+To update the published version manually, close Relay and run the latest installer. To uninstall, use **Windows Settings → Apps → Installed apps**. Local profile data can remain on the PC. Sign out before sharing a device.
+
+When [reporting an issue](https://github.com/Justenshi/Relay/issues), include your version, the steps you took and what happened. Remove private messages, sign-in codes and personal details from screenshots.
