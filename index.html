@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><meta charset=utf-8><title>Relay • Twitch multiview</title><link rel="icon" type="image/png" href="data:image/png;base64,LOGODATA">
+<meta name=viewport content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,FONTDATA)}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#383838 transparent}
+:root{color-scheme:dark;--a:#c7c7c7;--line:#2c2c2c;--dim:#a7a7a7;--bg:#101010}
+body{margin:0;background:var(--bg);color:#f7f7f7;font:600 14px Manrope,Segoe UI,sans-serif;overflow:hidden}
+header,nav,footer,.row,button,a,.field,.bar,.logo,.tabs{display:flex;align-items:center;gap:10px}
+header{height:76px;border-bottom:1px solid var(--line);padding:0 26px;background:#161616;gap:18px}
+.logo{font-size:25px;font-weight:850;letter-spacing:-1.3px;margin-right:28px}
+.logo svg{width:37px;height:36px;stroke:none;fill:var(--a)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,a,input{font:inherit;color:inherit;text-decoration:none;border:0;background:none;outline-offset:3px}
+button,a{cursor:pointer;justify-content:center;transition:background .18s,color .18s,transform .18s;white-space:nowrap;border-radius:9px;padding:0 11px;height:37px;color:var(--dim);font-weight:700}
+button:hover,a:hover{color:white;background:#303030}
+button:active{transform:scale(.94)}
+.field,.box{background:#222222;border:1px solid #343434;border-radius:10px}
+.field{padding:0 5px 0 14px;height:44px;color:var(--dim);gap:8px}
+.field:focus-within{border-color:var(--a)}
+input{min-width:0;width:100%;outline:none;color:white}
+input::placeholder{color:#9f9f9f}
+form{position:relative;width:min(490px,42vw)}
+#suggest{position:absolute;background:#232323;z-index:10;top:51px;left:0;right:0;border-radius:12px;box-shadow:0 15px 40px #0009;padding:7px}
+#suggest>*{width:100%;justify-content:flex-start}
+#suggest:empty,form:not(:focus-within) #suggest{display:none}
+.fill{flex:1}
+.mint,.mint:hover{background:var(--a);color:#1b1b1b;font-weight:800}
+.mint:hover{filter:brightness(1.09)}
+.square{width:34px;height:34px;padding:0;flex:none}
+.tw{background:#ababab20;color:#c8c8c8;height:40px;padding:0 16px}
+.tw:hover{background:#494949}
+main{display:flex;height:calc(100dvh - 76px)}
+section{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 24px}
+aside{background:#181818;width:336px;border-left:1px solid var(--line);padding:0 20px;display:flex;flex-direction:column}
+nav{height:80px;flex:none;gap:8px}
+h1,h2{font-size:22px;letter-spacing:-.7px;font-weight:800;margin:0}
+h2{font-size:19px}
+small,p,.dim{font-size:12px;color:var(--dim)}
+small{display:block;margin-top:4px}
+.count{background:#292929;border-radius:7px;padding:3px 9px;color:#d0d0d0;font-size:13px}
+.on{color:var(--a);background:#2b2b2b;border-color:#3c3c3c}
+#wall{overflow:auto;flex:1;display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(var(--cols,2),minmax(400px,1fr));gap:16px;padding:2px 2px 20px}
+article{background:#1d1d1d;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #333333;animation:enter .28s ease-out;transition:box-shadow .25s}
+article:hover{box-shadow:0 0 0 1px #686868}
+article.audio{box-shadow:0 0 0 1px var(--a)}
+.video{width:100%;aspect-ratio:16/9;background:#090909;display:grid;place-items:center;min-height:300px;position:relative}
+.video>*,.video iframe{width:100%;height:100%;border:0;position:absolute;inset:0}
+.video img{object-fit:contain}
+.video button{background:linear-gradient(180deg,#0004,transparent 30%,transparent 80%,#0004);border-radius:0;color:white}
+.video button svg{width:52px;height:52px;background:#0c0c0caa;border-radius:50%;padding:14px;backdrop-filter:blur(8px);fill:white;opacity:.85}
+.video button:hover svg{opacity:1;transform:scale(1.07)}
+.bar{height:50px;padding:0 11px 0 15px;gap:3px}
+.bar strong{font-size:15px;margin-left:7px;overflow:hidden;text-overflow:ellipsis}
+.avatar{display:grid;place-items:center;background:var(--color);color:#161616;font-weight:900;border-radius:50%;width:29px;height:29px;overflow:hidden;flex:none}
+.avatar img{height:100%;width:100%}
+article:fullscreen{display:flex;flex-direction:column;justify-content:center;background:black;border-radius:0}
+article:fullscreen .video{flex:1;aspect-ratio:auto}
+footer{height:49px;flex:none;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+footer svg{width:15px;color:var(--a)}
+.tabs{gap:4px;background:#0f0f0f;padding:4px;border-radius:11px}
+.tabs button{padding:0 6px;flex:1;font-size:12px;height:33px;gap:6px}
+.tabs .chosen{background:#2f2f2f;color:white;box-shadow:0 1px 5px #0006}
+aside .field{margin:16px 0 8px;height:38px;flex:none;font-size:13px;background:#1f1f1f}
+#items{overflow:auto;flex:1}
+.reward{padding:15px 0;gap:12px;border-bottom:1px solid var(--line)}
+.reward img{width:41px;height:41px;border-radius:9px;background:#282828;object-fit:contain;padding:5px}
+.reward button:first-child{height:auto;white-space:normal;text-align:left;justify-content:start;padding:0;color:#f5f5f5;min-width:0;font-size:14px}
+.reward button:first-child:hover{background:none;color:var(--a)}
+.reward small{font-weight:550;line-height:1.65}
+.saved svg{fill:#cccccc;color:#cccccc}
+#source{font-size:12px;margin:6px 0}
+.inventory{background:#2b2b2b;color:white;margin-bottom:16px;flex:none}
+dialog{max-height:85vh;overflow:auto;background:#1f1f1f;color:white;border:1px solid #3b3b3b;padding:24px;width:440px;border-radius:18px;box-shadow:0 25px 100px #0009;animation:enter .2s}
+dialog::backdrop{background:#070707bb;backdrop-filter:blur(5px)}
+dialog p,#items p{font-size:14px;line-height:1.7}
+dialog a,dialog button{margin:6px 0}
+#empty{text-align:center;grid-column:1/-1;margin:auto;align-self:center;max-width:510px;padding-top:12vh}
+#empty>svg{width:58px;height:58px;color:var(--a);margin:18px}
+#empty p{font-size:15px;line-height:1.7}
+#empty button{margin:18px auto;padding:0 20px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#373737;border-radius:10px;padding:14px 22px;z-index:15;box-shadow:0 8px 25px #0007}
+[hidden],#toast:empty{display:none!important}
+@keyframes enter{from{opacity:0;transform:translateY(5px)}}
+.reduce *{transition:none!important;animation:none!important}
+@media(max-width:1190px){aside{width:320px}section{padding:0 15px}.label{display:none}}
+@media(max-width:900px){header>.fill{display:none}aside{position:absolute;right:0;height:calc(100dvh - 76px);width:min(360px,100%);box-shadow:-15px 0 40px #0007;z-index:5}header{gap:5px;padding:0 12px}.logo{margin:0}.wide{display:none}form{flex:1;width:auto}nav{gap:4px}h1{font-size:17px}}
+#chat{width:min(354px,100%);padding:0 16px}
+#chat nav{height:64px}
+#fold{justify-content:space-between;padding:0 6px;flex:none}
+.folded svg{transform:rotate(-90deg)}
+#channels{max-height:27%;overflow:auto;flex:none}
+#channels button{width:100%;margin-bottom:3px;justify-content:start;height:42px}
+#channels .avatar{width:25px;height:25px;font-size:11px}
+#chatTitle{border-top:1px solid var(--line);margin-top:10px;padding:12px 0}
+#chatName{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#conversation{flex:1;min-height:0;margin:0 -16px}
+#conversation iframe{width:100%;height:100%;border:0}
+#wall.fit{grid-auto-rows:var(--row);padding-bottom:2px}
+#wall.fit article:not(:fullscreen) .video{aspect-ratio:auto;height:calc(var(--row) - 50px)}
+#wall.trio article:nth-child(3){grid-column:1/-1;justify-self:center;width:max(400px,38%)}
+#wall.trio article:nth-child(3):not(:fullscreen) .video{height:300px;aspect-ratio:auto}
+#wall.trio{grid-template-rows:var(--row) 350px}
+@media(max-width:1050px){#chatToggle span{display:none}}
+@media(max-width:560px){nav .count,nav h1{display:none}section{padding:0 5px}}
+.bar{position:relative;isolation:isolate;border-top:1px solid #ffffff27;background:#151515;overflow:hidden;text-shadow:0 1px 5px #000b}
+.bar::before,.bar::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.bar::before{background:var(--scene) center 91%/cover;filter:blur(7px) saturate(1.25);inset:-10px}
+.bar::after{background:linear-gradient(180deg,rgba(8,10,19,.34),rgba(8,10,19,.61))}
+.bar button{color:#fffffff0;filter:drop-shadow(0 1px 3px #0009)}
+.bar button:hover{background:#ffffff2e}
+.bar .avatar{text-shadow:none}
+article{box-shadow:0 0 0 1px #ffffff25}
+article.audio{box-shadow:0 0 0 1px #c7c7c7b0}
+.video img{object-fit:cover}
+</style>
+<svg style="display:none">SPRITE</svg>
+<header><div class=logo><img alt="" src="data:image/png;base64,LOGODATA"><span class=wide>Relay</span></div>
+<div id=navigation role=group aria-label="Channel navigation">
+<button id=back class=square title="Previous channel" aria-label="Previous channel"><i data-i=chevron-left></i></button>
+<button id=overview class=square title="Show all channels" aria-label="Show all channels"><i data-i=layout-grid></i></button>
+<button id=forward class=square title="Next channel" aria-label="Next channel"><i data-i=chevron-right></i></button></div>
+<form><div class=field><i data-i=search></i><input id=q placeholder="Search channels or paste a Twitch link" autocomplete=off aria-label="Channel name or URL"><button class="mint square" title="Add channel"><i data-i=plus></i></button></div><div id=suggest></div></form>
+<div class=fill style="max-width:100%"></div>
+<button id=settings title="Preferences" class=square><i data-i=settings-2></i></button>
+<a class=tw href="https://www.twitch.tv/login" target=_blank rel=noopener title="Sign in on Twitch"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="M5 1h18v13l-6 6h-5l-4 4v-4H2V6zm2 2v13h4v4l4-4h3l3-3V3zm5 3h2v6h-2zm5 0h2v6h-2z"/></svg><span class=wide>Twitch sign-in</span></a><div id="desktopButtons" role="group" aria-label="Window controls">
+<button class=square id=roomFull title="Fullscreen room"></button>
+<button class=square id=minWindow title="Minimize" aria-label="Minimize"><i data-i=minus></i></button>
+<button class=square id=resizeWindow title="Maximize"></button>
+<button class=square id=closeWindow title="Close Relay" aria-label="Close Relay"><i data-i=x></i></button>
+</div></header>
+<main><section><nav><div id=sections><button id=watch class=current title="Watch room"><span>Watch room</span><b id=count>0</b></button><button id=discover title="Discover live streams"><i data-i=compass></i><span>Discover</span></button><button id=following title="Following"><i data-i=users></i><span>Following</span></button></div><div class=fill></div>
+<button id=eco class=box title="Unload players outside the grid viewport"><i data-i=leaf></i><span class=label>Eco mode</span></button>
+<button id=mute class=box></button>
+<button id=grid class=box title="Cycle automatic, one, two or three columns"></button>
+<button id=chatToggle class=box title="Toggle chat"><i data-i=message-square></i><span>Chat</span></button><button id=side class=square title="Toggle rewards"><i data-i=gift></i></button></nav>
+<div id=directory hidden></div><div id=wall></div><div id=tray><footer><i data-i=radio></i><span id=status></span><div class=fill></div><button id=pause></button></footer></div></section>
+<aside><nav><i data-i=gift></i><h2>Rewards</h2><div class=fill></div><button id=refresh class=square title="Refresh listings"><i data-i=refresh-cw></i></button></nav><button id=hide aria-label="Collapse rewards" title="Click or drag right to close"><i data-i=chevron-right></i></button>
+<div class=tabs><button id=free>Free badges</button><button id=drops>Drops</button><button id=subs title="Paid subscription badges">Sub badges</button><button id=faves title="Saved rewards" style="flex:none"><i data-i=star></i></button></div>
+<div class=field><i data-i=search></i><input id=filter placeholder="Search badges" aria-label="Filter rewards"></div>
+<div id=items></div><a id=source target=_blank rel=noopener></a>
+<a class=inventory href="https://www.twitch.tv/drops/inventory" target=_blank rel=noopener><i data-i=inbox></i>Drops inventory<i data-i=arrow-up-right></i></a></aside><aside id=chat hidden><nav><i data-i=message-square></i><h2 class=fill>Stream chat</h2></nav><button id=minChat aria-label="Collapse chat" title="Click or drag right to close"><i data-i=chevron-right></i></button>
+<button id=fold title="Expand or collapse channel list"></button><div id=channels></div>
+<div class=row id=chatTitle><span class=fill id=chatName></span><a id=pop class=square target=_blank rel=noopener title="Pop out this chat"><i data-i=external-link></i></a></div>
+<div id=conversation></div></aside>
+</main>
+<dialog></dialog><div id=toast role=status></div>
+<script>
+const $=s=>document.querySelector(s), I=n=>'<svg aria-hidden="true"><use href="#i-'+n+'"/></svg>',el=(t,c='')=>{let e=document.createElement(t);e.className=c;return e},esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+document.querySelectorAll('[data-i]').forEach(x=>x.outerHTML=I(x.dataset.i))
+const link=(url,t)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(t)+I('arrow-up-right')+'</a>'
+const tw='https://www.twitch.tv/',wall=$('#wall'),q=$('#q'),dialog=$('dialog'),aside=$('aside')
+let pref=JSON.parse(localStorage.relay||'{}'),rooms=new Map(),focus='',muted=false,paused=false,timer,tab='free',data={free:[],drops:[],subs:[]}
+pref.eco??=true;pref.cols??=0;pref.stars??=[];pref.reduce??=matchMedia('(prefers-reduced-motion)').matches
+function save(){pref.channels=[...rooms.keys()];localStorage.relay=JSON.stringify(pref)}
+function toast(t){clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',3500)}
+function modal(t,content){dialog.innerHTML='<div class=row><h2 class=fill>'+esc(t)+'</h2><button class=square title="Close">'+I('x')+'</button></div>'+content;dialog.querySelector('button').onclick=()=>dialog.close();dialog.showModal()}
+function button(root,title,icon,fn){let b=el('button','square');b.title=title;b.setAttribute('aria-label',title);b.innerHTML=I(icon);b.onclick=fn;root.append(b);return b}
+function parse(s){let n=s.trim().replace(/^(?:https?:\/\/)?(?:(?:www|m)\.)?twitch\.tv\/([\w]+)\/?(?:[?#].*)?$/i,'$1').replace(/^@/,'').toLowerCase();return /^[a-z0-9_]{1,25}$/.test(n)&&!['directory','videos','drops','login','settings','search','downloads','subscriptions','clips'].includes(n)?n:''}
+function submit(n){if(window.backToRoom)window.backToRoom();if(!n)return toast('Enter a Twitch channel name or channel URL.');q.value='';clearMatches();q.blur();focus='';priority=n;paused=false;add(n);layout();rooms.get(n).card.scrollIntoView({block:'nearest'});save()}
+$('form').onsubmit=e=>{e.preventDefault();chooseResult()}
+</script>
+
+
+
+
+
+
+
+

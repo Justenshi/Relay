@@ -1,0 +1,70 @@
+#wall.fit{
+ grid-template-columns:repeat(calc(var(--cols) * 2),calc((var(--tile) - 16px)/2));
+ justify-content:center;
+}
+#wall.fit :is(article,.vacant):not(.spotlight,:fullscreen){width:100%;justify-self:center;min-width:0}
+#wall.fit article:not(.spotlight,:fullscreen) .video{height:calc(100% - 50px)}
+#gridMenu{
+ position:fixed;inset:auto;margin:0;padding:7px;width:192px;max-height:calc(100vh - 16px);
+ background:linear-gradient(150deg,#2c2c2ef0,#131314f5);backdrop-filter:blur(24px);
+ border:1px solid #ffffff29;color:#fff;border-radius:20px;box-shadow:0 12px 40px #0009;
+}
+#gridMenu:popover-open{animation:layoutIn .16s ease-out;transform-origin:top right}
+@keyframes layoutIn{from{opacity:0;transform:scale(.97) translateY(-4px)}}
+#gridMenu button{height:38px;width:100%;justify-content:flex-start;background:none;box-shadow:none;border:0;padding:0 12px;gap:12px;border-radius:13px;font-size:13px}
+#gridMenu button:is(:hover,:focus-visible):enabled{background:#ffffff16}
+#gridMenu button[aria-pressed=true]{background:#ffffff20}
+#gridMenu button svg{margin-left:auto;width:15px}
+#gridMenu button i{display:grid;grid-template-columns:repeat(var(--cells),1fr);gap:2px;height:15px;width:23px}
+#gridMenu button i b{background:currentColor;border-radius:2px;opacity:.8}
+#gridMenu button:disabled{opacity:.35}
+#grid[aria-expanded=true]{background-color:#fff2}
+#wall.fit.freeLayout{display:block;position:relative;overflow-anchor:none}
+#wall.fit.freeLayout article:not(:fullscreen){
+ position:absolute!important;left:var(--free-x);top:var(--free-y);width:var(--free-w)!important;height:var(--free-h);max-width:none!important
+}
+#wall.fit.freeLayout article:not(:fullscreen) .video{height:calc(100% - 50px)}
+#wall.fit.freeLayout.manipulating article:not(.editing){
+ transition:top .17s ease-out,left .17s ease-out,width .17s ease-out,height .17s ease-out
+}
+#wall.freeLayout article.editing{z-index:3;box-shadow:0 0 0 2px #fffd,0 12px 35px #0009}
+#wall.manipulating iframe{pointer-events:none}
+#wall article:not(.spotlight,:fullscreen){position:relative}
+.tileSizer{
+ position:absolute;z-index:7;right:0;bottom:0;width:26px;height:26px;
+ cursor:nwse-resize;touch-action:none;opacity:0;
+ background:radial-gradient(circle at 100% 100%,#0009,transparent 74%);
+ clip-path:polygon(60% 0,100% 0,100% 100%,0 100%,0 60%);
+ transition:opacity .2s ease
+}
+.tileSizer::before,.tileSizer::after{
+ content:'';position:absolute;bottom:3px;right:3px;width:15px;height:15px;
+ border:solid currentColor;border-width:0 2px 2px 0;border-radius:0 0 15px 0;
+ filter:drop-shadow(0 0 3px #fff9);transform-origin:bottom right;
+ transition:transform .26s cubic-bezier(.16,.84,.25,1),opacity .2s
+}
+.tileSizer::after{opacity:0;transform:scale(.6)}
+article:hover .tileSizer,#wall.freeLayout .tileSizer{opacity:.66}
+#wall article:is(.editing,:hover) .tileSizer:hover,#wall article.editing .tileSizer{opacity:1}
+.tileSizer:hover::before,article.editing .tileSizer::before{transform:scale(1.22)}
+.tileSizer:hover::after,article.editing .tileSizer::after{opacity:.8;transform:translate(-5px,-5px) scale(.8)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) .tileSizer:hover::after{animation:resizeGlint 1.4s ease-in-out infinite alternate}
+}
+@keyframes resizeGlint{to{opacity:.3;transform:translate(-8px,-8px) scale(.7)}}
+#wall.focused .tileSizer,article:fullscreen .tileSizer{display:none}
+
+
+
+#wall.fit.freeLayout.manipulating.splitting article{transition:none!important}
+.tileSizer[data-corner=nw]{top:0;left:0;bottom:auto;right:auto;transform:rotate(180deg)}
+.tileSizer[data-corner=ne]{top:0;bottom:auto;transform:rotate(-90deg);cursor:nesw-resize}
+.tileSizer[data-corner=sw]{left:0;right:auto;transform:rotate(90deg);cursor:nesw-resize}
+#wall.freeLayout article:not(:hover):not(.editing) .tileSizer[data-corner]{opacity:0}
+
+.splitPreview{position:fixed;pointer-events:none;z-index:1800;overflow:hidden;border-radius:16px}
+.splitPreview>div{box-sizing:border-box;position:absolute;top:0;left:0;border:1px dashed #ffffffab;border-radius:17px;background:#1112;display:grid;place-items:center}
+.splitPreview>div[hidden]{display:none}
+.splitPreview>div.selected{border:2px solid #b2ffe7;background:#8affa71a;box-shadow:inset 0 0 24px #a3ffdf29;z-index:1}
+.splitPreview span{padding:8px 14px;border:1px solid #ffffff3b;background:#141417eb;color:white;border-radius:22px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.splitPreview .selected span{background:#c2ffec;color:#112620}

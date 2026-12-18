@@ -1,0 +1,44 @@
+:root{--rim:0px;--head:80px}
+body{padding:0}
+header,main{border-radius:0;box-shadow:none}
+header{height:var(--head)}
+main{padding:0;height:calc(100dvh - var(--head))}
+main section, main:has(aside:first-of-type[hidden]):has(#chat[hidden]) section{position:relative;padding:0 20px 16px}
+section>nav{height:74px;padding:0 4px}
+aside,#chat{position:relative;overflow:visible;height:100%;border:0;border-left:1px solid #ffffff36;border-radius:0;box-shadow:none}
+aside>nav,#chat>nav{height:74px}
+aside .tabs{margin-top:0}
+#tray{position:absolute;left:0;right:0;bottom:0;height:20px;z-index:3}
+#tray footer{position:absolute;left:0;right:0;bottom:0;height:56px;padding:0 20px;border-radius:0;border-top:1px solid #fff3;background:#111b;backdrop-filter:blur(26px);transform:translateY(105%);opacity:0;transition:opacity .2s ease,transform .28s cubic-bezier(.22,.8,.2,1);pointer-events:none}
+#tray:is(:hover,:has(:focus-visible),.shown) footer{transform:translateY(0);opacity:1;pointer-events:auto}
+#tray:is(:hover,:has(:focus-visible),.shown){height:60px}
+.pull,.pull:hover{width:18px;top:var(--head);height:calc(100dvh - var(--head))}
+.pull:hover{width:36px}
+@media(max-width:900px){aside,#chat{position:absolute;right:0;top:0;width:min(354px,calc(100% - 24px));z-index:5}main section{padding-inline:13px}}
+@media(max-width:740px){:root{--head:115px}section>nav{height:60px}#tray footer{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){#tray footer{transition:none}}
+
+aside,#chat{border-left:0}
+aside::before{
+ content:"";position:absolute;inset:0 auto 0 0;width:1px;
+ background:linear-gradient(to bottom,#ffffff40 calc(50% - 49px),transparent calc(50% - 48px) calc(50% + 48px),#ffffff40 calc(50% + 49px));
+ pointer-events:none;z-index:2
+}
+#hide,#minChat,#hide:is(:hover,:active),#minChat:is(:hover,:active){
+ position:absolute;left:-18px;top:calc(50% - 48px);width:38px;height:96px;
+ padding:0;transform:none;border-radius:0;border:0;background:none!important;
+ box-shadow:none!important;touch-action:none;cursor:pointer;z-index:3;outline-offset:-3px
+}
+#hide svg,#minChat svg,.pull svg{height:96px;width:38px;overflow:visible;pointer-events:none}
+#hide path,#minChat path,.pull path{
+ d:path("M18.5 0 L18.5 32 Q18.5 36 20.5 38 L27 46 Q28.5 48 27 50 L20.5 58 Q18.5 60 18.5 64 L18.5 96");
+ fill:none;stroke-width:1.75;stroke-linecap:butt;transition:d .23s ease,stroke-width .23s,filter .23s
+}
+#hide:is(:hover,:focus-visible,:active) path,#minChat:is(:hover,:focus-visible,:active) path,.pull:hover path{
+ d:path("M18.5 0 L18.5 29 Q18.5 33 21.5 36 L31 46 Q33 48 31 50 L21.5 60 Q18.5 63 18.5 67 L18.5 96");
+ stroke-width:2.35;filter:drop-shadow(0 0 3px #ffffff89)
+}
+.pull svg{transform:scaleX(-1) translateX(-17px);opacity:.28;transition:opacity .2s,transform .2s}
+.pull:is(:hover,:focus-visible,:active) svg,body:has(.grip:hover) .pull svg{opacity:1;transform:scaleX(-1) translateX(-16px)}
+#toast{pointer-events:none}
+

@@ -1,0 +1,67 @@
+#hide path,#minChat path,.pull path{
+ d:path("M18.5 0 L18.5 30 Q18.5 36 18.5 39 L18.5 46 Q18.5 48 18.5 50 L18.5 57 Q18.5 60 18.5 66 L18.5 96");
+ stroke:#ffffff40;stroke-width:1;transition:d .24s ease,stroke .22s,filter .24s
+}
+#hide:is(:hover,:focus-visible,:active) path,#minChat:is(:hover,:focus-visible,:active) path,.pull:is(:hover,:focus-visible,:active) path,body:has(.grip:hover) .pull path{
+ d:path("M18.5 0 L18.5 30 Q18.5 36 21 39 L28 46 Q30 48 28 50 L21 57 Q18.5 60 18.5 66 L18.5 96");
+ stroke:#fff;stroke-width:1;filter:drop-shadow(0 0 2px white) drop-shadow(0 0 6px #ffffffd0)
+}
+.pull svg{opacity:0}
+#sections{display:flex;align-items:center;gap:4px}
+#sections button{background:none;border:0;box-shadow:none;padding:0 12px;color:#bebebe;gap:7px;border-radius:12px}
+#sections .current{background:#ffffff1a;color:white;box-shadow:inset 0 0 0 1px #ffffff25}
+#sections button:hover{background:#ffffff14;color:white}
+#sections b{font-size:12px;color:#ccc}
+#directory{position:absolute;inset:73px 0 0;background:#101012f7;z-index:2;overflow:auto;padding:20px 24px 54px;border-top:1px solid #ffffff1a;animation:enter .21s}
+.browsing #wall{visibility:hidden}
+.browsing section{background:#101012ed}
+#directory .field{max-width:245px;height:38px;font-size:13px}
+#directory h2{font-size:22px;overflow-wrap:anywhere}
+.dirHead{flex-wrap:wrap}
+.byline{margin:6px 0 20px}
+#streamsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));gap:22px 16px;align-items:start}
+#streamsGrid .channelTile{display:block;width:100%;height:auto;min-width:0;text-align:left;background:#ffffff09;box-shadow:none;padding:0;border:1px solid #ffffff1a;border-radius:15px;overflow:hidden}
+#streamsGrid .channelTile:hover{background:#ffffff15;border-color:#fff6;transform:translateY(-2px)}
+.poster{position:relative;background:#212124;aspect-ratio:16/9}
+.poster .cover{width:100%;height:100%;display:block;position:absolute;object-fit:cover}
+.poster b,.poster span{position:absolute;left:10px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;color:white}
+.poster span{bottom:9px;background:#000b}
+.poster b{top:9px;background:#c72a48}
+.face{height:36px;width:36px;border-radius:50%;object-fit:cover;flex:none;background:#454549}
+.channelInfo{padding:12px}
+.channelInfo .fill,#suggest .fill{min-width:0}
+.channelInfo strong,.channelInfo small,#suggest .fill,#suggest small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.channelInfo strong{font-size:15px}
+#nextResults{margin:20px auto}
+#directory .join{text-align:center;width:min(410px,100%);margin:10vh auto}
+.join>svg{width:44px;height:44px;margin:12px}
+.join button{margin:12px auto}
+.join p{font-size:15px;line-height:1.55}
+#authBox h1{text-align:center;letter-spacing:4px}
+#suggest{max-height:calc(100dvh - 140px);overflow:auto}
+#suggest button.match{padding:9px 10px;text-align:left;height:auto;min-height:40px;border-radius:10px;font-size:14px;white-space:normal}
+#suggest .match.picked,#suggest .match:hover{background:#ffffff1a}
+#suggest .streaming small{color:#ff93a6}
+#suggest>small{padding:10px}
+#suggest .match .fill{color:white}
+header .tw .wide{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1360px){#eco span,#mute span,#chatToggle span{display:none}#sections button{padding:0 8px}section>nav{gap:5px}}
+@media(max-width:1120px){#sections #discover span,#sections #following span{display:none}}
+@media(max-width:990px){#sections button{padding:0 6px}#sections #watch span{font-size:0}#watch span:after{font-size:14px;content:'Room'}}
+@media(max-width:740px){#directory{top:60px}#sections button{padding:0 6px}section>nav .box{padding:0 7px}}
+
+.tileWrap{position:relative;min-width:0}
+.tileWrap>button.square{position:absolute;right:9px;top:9px;background:#0c0c0cbf;width:30px;height:30px}
+.tileWrap>button.square svg{height:16px;width:16px}
+.tileWrap .channelInfo{padding-right:45px}
+.tileWrap:has(.poster) .channelInfo{padding-right:12px}
+#streamsGrid .join{grid-column:1/-1}
+#sections #watch.current{color:white}
+#hide:not(:hover,:active,:focus-visible) path,#minChat:not(:hover,:active,:focus-visible) path{filter:none}
+#suggest small{overflow-wrap:anywhere}
+#directory .tabs{max-width:100%;overflow:auto}
+#connect{padding-inline:13px}
+@media(min-width:1121px) and (max-width:1200px){#sections #discover span,#sections #following span{display:none}}
+@media(max-width:930px){#sections button{padding:0 4px}section>nav{gap:3px}}
+@media(max-width:620px){#sections #watch span{display:none}#sections #watch b:before{content:'Room '}}
+.bar strong.isFollowed:after{content:" ♥";font-size:12px;color:#c5f7ea} #importNow,#advancedSync{justify-content:center}

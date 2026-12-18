@@ -1,0 +1,14 @@
+*.key
+*.pem
+*.pfx
+*.exe
+*.zip
+.env*
+node_modules/
+wv/
+ui
+*.log
+*.sqlite*
+*.user
+*.private.xml
+WebView2/

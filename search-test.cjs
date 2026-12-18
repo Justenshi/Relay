@@ -1,0 +1,31 @@
+const {chromium}=require('playwright-core'),cp=require('child_process'),assert=require('assert')
+;(async()=>{
+let server=await chromium.launchServer({channel:'msedge'}),b=await chromium.connect(server.wsEndpoint()),exe=cp.spawn(process.argv[2]||'../outputs/Relay.exe',['--test',String(server.process().pid)],{windowsHide:true})
+try{
+let p=await b.newPage({viewport:{width:1500,height:950}}),wait=n=>p.waitForTimeout(n)
+p.setDefaultTimeout(5000);p.on('pageerror',e=>console.log(e.message))
+p.on('requestfailed',r=>{if(r.url().includes('localhost'))console.log('failed',r.url())})
+await p.goto('http://localhost:48642/')
+await wait(1900)
+await p.screenshot({path:'updated.png'})
+await p.click('#discover');await p.click('#liveChannels');await p.waitForSelector('.channelTile',{timeout:20000});await wait(1600)
+console.log('Live',await p.locator('#dirStatus').innerText(),await p.locator('.channelTile').count())
+await p.screenshot({path:'discover.png'});let before=await p.locator('.channelTile').count();await p.click('#nextResults');await p.waitForFunction(n=>rows.length>n,before,{timeout:16000});console.log('Page 2',await p.locator('.channelTile').count())
+await p.fill('#q','summit');await wait(3800)
+console.log('Search',await p.locator('#suggest').innerText())
+await p.screenshot({path:'search.png'})
+await p.keyboard.press('Escape')
+await p.locator('.tileWrap>button.square').first().click();await p.click('#following');await p.waitForSelector('.channelTile',{timeout:14000});console.log('Saved',await p.locator('.channelTile').first().innerText());await p.click('#connect');await wait(280);console.log(await p.locator('dialog').innerText());await p.keyboard.press('Escape')
+await p.fill('#q','');await p.click('#watch');await p.evaluate(()=>document.querySelector('#toast').textContent='')
+await p.hover('#hide');await wait(400);await p.screenshot({path:'glow.png'})
+await p.click('#hide');await wait(450);assert(await p.locator('#hide').isHidden())
+await p.mouse.move(1490,515);await wait(350);await p.mouse.click(1490,515);await wait(450)
+assert(await p.locator('#hide').isVisible())
+await p.fill('#q','summit');await wait(750)
+await p.locator('#suggest .match').filter({hasText:'summit1g'}).first().click()
+assert.equal(await p.locator('article').count(),1)
+await p.waitForTimeout(3300);console.log('Player ready',await p.evaluate(()=>rooms.get('summit1g').ready));console.log('PASS')
+}finally{exe.kill();await server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
+
+

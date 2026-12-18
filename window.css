@@ -1,0 +1,24 @@
+#desktopButtons{display:flex;align-items:center;gap:5px;border-left:1px solid #ffffff30;padding-left:13px;flex-shrink:0}
+#desktopButtons button{width:34px;height:34px;flex-shrink:0}
+#desktopButtons svg{height:15px;width:15px;stroke-width:1.75}
+#desktopButtons #resizeWindow svg{width:13px;height:13px}
+#desktopButtons #closeWindow:hover{background:#bd343f;color:white;border-color:#faa8ae86}
+#desktopButtons #roomFull{margin-right:4px}
+#empty:before{
+ background-image:linear-gradient(174deg,#ffffffd1 6%,#ffffff66 38%,#ffffff24 57%,#ffffff98 80%,#ffffff62);
+ -webkit-text-stroke:0;
+ filter:blur(.72px) drop-shadow(0 -1px .5px #ffffff8a) drop-shadow(0 1px 5px #ffffff20);
+ text-shadow:0 0 16px #ffffff1a;
+}
+@media(min-width:1121px) and (max-width:1280px){header{gap:9px;padding-inline:18px}form{width:auto;flex:1}header>.fill{display:none}.logo{margin-right:4px}}
+@media(max-width:1120px){header .tw .wide{display:none}#desktopButtons{padding-left:8px;gap:4px}#desktopButtons button{height:31px;width:31px}}
+@media(max-width:740px){#desktopButtons{padding-left:4px;gap:3px}#desktopButtons button{height:29px;width:29px}}
+@media(max-width:455px){header .logo{display:none}#navigation{gap:1px}#desktopButtons{padding-left:0;border:none}#desktopButtons #roomFull{margin:0}}
+@media(max-width:375px){header{padding-inline:4px;gap:2px}#navigation .square,#desktopButtons button,#settings,.tw{width:28px;height:28px;padding:0}}
+
+
+
+header,header .logo,header>.fill{app-region:drag;-webkit-app-region:drag;user-select:none}header form,header button,header a,header #navigation,header #desktopButtons{app-region:no-drag;-webkit-app-region:no-drag}header img{-webkit-user-drag:none}
+.grip{position:fixed;z-index:20;touch-action:none;user-select:none}
+.maximized .grip,:fullscreen .grip{display:none}
+body:has(.grip:hover) .pull:not([hidden]) span{transform:none;opacity:1}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000">
+<title>Relay</title>
+<defs>
+ <linearGradient id="rim" x1="0.05" y1="0" x2="0.6" y2="1">
+  <stop stop-color="#181818"/><stop offset=".18" stop-color="#dedede"/><stop offset=".32" stop-color="#545454"/><stop offset=".6" stop-color="#aaa"/><stop offset="1" stop-color="white"/>
+ </linearGradient>
+ <radialGradient id="lens" gradientUnits="userSpaceOnUse" cx="400" cy="80" r="880" gradientTransform="translate(400 80) rotate(-23) scale(.667 1.09) translate(-400 -80)">
+  <stop stop-color="#080808"/><stop offset=".54" stop-color="#090909"/><stop offset=".73" stop-color="#161616"/><stop offset=".84" stop-color="#404040"/><stop offset=".935" stop-color="#aaa"/><stop offset="1" stop-color="#fafafa"/>
+ </radialGradient>
+ <linearGradient id="edge" x1="0.5" y1="0" x2="0.3" y2="1">
+  <stop stop-color="#080808"/><stop offset=".44" stop-color="#131313"/><stop offset=".73" stop-color="#555"/><stop offset="1" stop-color="#cbcbcb"/>
+ </linearGradient>
+ <linearGradient id="crown" x1="0" y1=".5" x2=".95" y2=".5">
+  <stop stop-color="#fafafa"/><stop offset=".32" stop-color="#aeaeae"/><stop offset=".87" stop-color="#282828"/><stop offset="1" stop-color="#101010"/>
+ </linearGradient>
+ <linearGradient id="side" x1="0" y1="0" x2="0" y2="1">
+  <stop stop-color="#151515"/><stop offset=".44" stop-color="#494949"/><stop offset=".95" stop-color="#f8f8f8"/>
+ </linearGradient>
+ <clipPath id="tile"><rect x="7" y="7" width="986" height="986" rx="226"/></clipPath>
+</defs>
+<g clip-path="url(#tile)">
+ <rect width="1000" height="1000" fill="url(#lens)"/>
+ <path d="M5 190C8 532 434 988 790 995H0V190Z" fill="url(#edge)"/>
+ <g id="mark">
+  <path d="M238 309L492 242Q552 226 616 262L337 364Z" fill="url(#crown)"/>
+  <path d="M238 309L339 361V809L238 724Z" fill="url(#side)"/>
+  <path fill="white" d="M337 362L586 267C761 207 825 422 666 549L585 494Q569 482 581 465L669 325L530 409Q510 421 501 401L462 315V426Q462 450 443 461L337 531Z"/>
+  <path fill="white" d="M337 530L440 537Q462 538 462 558V765L337 809Z"/>
+  <path fill="white" d="M666 549L790 695L652 741L530 585Q509 552 549 551Z"/>
+ </g>
+ <path d="M5 190C8 532 434 988 790 995H0V190Z" fill="url(#edge)"/>
+</g>
+<rect x="7" y="7" width="986" height="986" rx="226" fill="none" stroke="url(#rim)" stroke-width="4"/>
+</svg>
+

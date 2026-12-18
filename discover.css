@@ -1,0 +1,28 @@
+#directory{container-type:inline-size}
+.topicStrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:2px 0 23px}
+#directory .topicStrip button{height:60px;position:relative;overflow:hidden;padding:0 15px;justify-content:space-between;font-size:16px;letter-spacing:-.3px;font-weight:800;border-radius:16px;color:#fff;background:radial-gradient(ellipse at 100% -30%,#ddd8,transparent 65%),linear-gradient(125deg,#222,#444);border:1px solid #fff3;box-shadow:inset 0 1px 0 #fff2,0 4px 12px #0004}
+.topicStrip svg{width:37px;height:37px;transform:rotate(-12deg);opacity:.85;stroke-width:1.55;filter:drop-shadow(0 3px 4px #0008);transition:transform .23s}
+#directory .topicStrip button:hover{border-color:#fffa}
+.topicStrip button:hover svg{transform:rotate(0) scale(1.09)}
+#directory .topicStrip [aria-pressed=true]{background:linear-gradient(135deg,#fff,#bbb);color:#111}
+.browseTabs{display:flex;gap:26px;margin:0 0 18px;border-bottom:1px solid #ffffff24}
+#directory .browseTabs button{border:0;background:transparent;box-shadow:none;padding:0 0 12px;height:auto;color:#aaa;font-weight:750;letter-spacing:-.25px;font-size:17px;border-radius:0}
+#directory .browseTabs button.active{color:#fff;box-shadow:0 2px white}
+#directory .browseTabs button:hover{color:white}
+#directory .dirHead select{color:#eee;font:inherit;font-size:13px;font-weight:650;padding:0 10px;height:38px;max-width:min(162px,100%);background:#212124;border:1px solid #ffffff2a;border-radius:12px;color-scheme:dark;cursor:pointer}
+#directory #sortDirectory{margin-left:auto}
+#directory .byline{flex-wrap:wrap;margin:10px 0 16px}
+#directory .byline small{color:#a7a7ac;font-size:12px}
+#categoryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:23px 15px;align-items:start}
+#categoryGrid .gameCard{height:auto;display:block;padding:0;background:none;border:0;box-shadow:none;border-radius:13px;text-align:left;min-width:0}
+.gameCard strong,.gameCard small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gameCard strong{font-size:15px;margin-top:8px;font-weight:750}
+.gameCard small{font-size:13px;margin-top:2px;color:#bbb}
+.gameArt{display:grid;place-items:center;aspect-ratio:3/4;position:relative;overflow:hidden;background:#272727;border-radius:13px;transition:box-shadow .22s,transform .22s}
+.gameArt img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.gameCard:hover .gameArt{transform:translateY(-3px);box-shadow:0 0 0 2px #fff9,0 5px 16px #0008}
+.gameArt:after{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid #fff2}
+#categoryGrid p{grid-column:1/-1}
+#channels .fyAvatar{width:27px;height:27px;font-size:11px}
+@container(max-width:850px){#directory .topicStrip button{font-size:14px;padding:0 10px}.topicStrip{gap:7px}.topicStrip svg{width:26px;height:26px}}
+@container(max-width:685px){#directory .topicStrip button{flex-direction:column-reverse;justify-content:center;gap:6px;padding:0 4px;font-size:12px;height:74px}.topicStrip{grid-template-columns:repeat(5,minmax(90px,1fr));overflow:auto}#directory #sortDirectory{margin:0}#directory .dirHead{gap:6px}#categoryGrid{grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr))}}

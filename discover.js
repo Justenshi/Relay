@@ -1,0 +1,186 @@
+;(function(){
+const topics=['Games','IRL','Music & DJs','Creative','Esports'],icons=['gamepad-2','camera','music','palette','trophy']
+const groups=[
+ ['IRL',/just chatting|\birl\b|travel|outdoors|sports|fitness|special events|talk shows|food & drink|pools,|politics|always on|asmr|watch parties/i],
+ ['Music & DJs',/^(music|djs|dj sets|karaoke|music .*)$/i],
+ ['Creative',/^(art|makers|software|science|creative|craft|painting|drawing|game development|design|animation)/i],
+ ['Esports',/counter.strike|valorant|overwatch|league of legends|dota 2|rocket league|fortnite|rainbow six|apex legends|starcraft|street fighter|teamfight tactics|tekken|pubg|marvel rivals|call of duty|esports/i],
+ ['Shooter',/counter.strike|valorant|overwatch|apex legends|battlefield|escape from tarkov|destiny 2|call of duty|fortnite|rainbow six|pubg|delta force|warframe|marvel rivals|arc raiders/i],
+ ['RPG',/runescape|warcraft|path of exile|final fantasy|diablo|genshin|baldur|elden ring|cyberpunk|pok.mon|guild wars|honkai|lost ark|fallout/i],
+ ['Strategy',/chess|dota|hearthstone|starcraft|teamfight|age of empires|league of legends|civilization|balatro/i],
+ ['Adventure',/minecraft|zelda|grand theft|roblox|red dead|terraria|rust|stardew|subnautica|sea of thieves/i]]
+let topic='',games=[],gameCursor='',query='',timeout,searchVersion=0,livePage=0,backState
+function labels(name){
+ let result=groups.filter(([,regex])=>regex.test(name||'')).map(([label])=>label)
+ if(!result.some(t=>topics.slice(1,4).includes(t)))result.push('Games')
+ return result
+}
+function matchTopic(name){return !topic||labels(name).includes(topic)}
+function shell(){
+ let bar=el('div','topicStrip')
+ topics.forEach((name,i)=>{
+  let b=el('button');b.innerHTML='<span>'+esc(name)+'</span>'+I(icons[i]);b.setAttribute('aria-pressed',String(topic===name));bar.append(b)
+  b.onclick=()=>{
+   topic=topic===name?'':name
+   for(let a of bar.children)a.setAttribute('aria-pressed',String(a.textContent===topic))
+   $('#tagFilter').value=''
+   if(mode==='categories')paintGames();else paintGrid()
+  }
+ })
+ let tabs=el('div','browseTabs')
+ tabs.innerHTML='<button id=categoryTab>Categories</button><button id=liveChannels>Live channels</button>'
+ directory.prepend(bar,tabs)
+ $('#categoryTab').onclick=()=>openGames(true)
+ $('#liveChannels').onclick=()=>browse('discover')
+ $(mode==='categories'?'#categoryTab':'#liveChannels').classList.add('active')
+}
+function selects(gamesView){
+ let head=directory.querySelector('.dirHead'),tag=el('select'),sort=el('select')
+ tag.id='tagFilter';sort.id='sortDirectory'
+ tag.setAttribute('aria-label','Filter by tag');sort.setAttribute('aria-label','Sort results')
+ tag.add(new Option('All tags',''))
+ for(let item of gamesView?['Recommended','Most viewed','Least viewed','Name A–Z']:['Recommended','Most viewers','Fewest viewers','Name A–Z','Live first'])sort.add(new Option(item,item))
+ let search=head.querySelector('.field')
+ search.after(tag,sort)
+ tag.onchange=sort.onchange=gamesView?paintGames:paintGrid
+}
+function options(values){
+ let tag=$('#tagFilter'),prev=tag.value
+ tag.length=1
+ for(let value of [...new Set([...values,prev].filter(Boolean))].sort())tag.add(new Option(value,value))
+ tag.value=prev
+}
+function sortRows(list){
+ let key=$('#sortDirectory')?.value
+ if(key==='Name A–Z')list.sort((a,b)=>(a.name||a.n).localeCompare(b.name||b.n))
+ if(key==='Live first')list.sort((a,b)=>Number(!!b.live)-Number(!!a.live))
+ if(/^(Most|Least|Fewest)/.test(key))list.sort((a,b)=>a.viewers==null?Number(b.viewers!=null):b.viewers==null?-1:(a.viewers-b.viewers)*(key.startsWith('Most')?-1:1))
+ return list
+}
+window.filteredDirectory=list=>{
+ if(!$('#tagFilter'))return list
+ const tags=r=>[...labels(r.game),...(r.tags||[]),r.language?.toUpperCase(),r.live?'Live':r.live===false?'Offline':'',r.game].filter(Boolean)
+ options(rows.flatMap(tags))
+ let tag=$('#tagFilter').value
+ return sortRows(list.filter(r=>(mode!=='discover'||matchTopic(r.game))&&(!tag||tags(r).includes(tag))))
+}
+window.addDiscoveryControls=which=>{
+ if(which==='discover'){
+  shell();directory.querySelector('.dirHead h2').remove()
+ }else if(which==='category'){
+  const b=el('button','square')
+  b.innerHTML=I('chevron-left');b.title='Back to categories';b.onclick=()=>openGames(true)
+  directory.querySelector('.dirHead').prepend(b)
+ }
+ selects(false)
+}
+window.addFromBrowser=(n,b)=>{
+ if(rooms.has(n)){toast('@'+n+' is already in your watch room');return}
+ priority=n;paused=false;add(n);layout();save()
+ if(!b)b=$('#streamsGrid .channelTile[data-login="'+n+'"]')
+ if(b){b.title='Added '+n;const plus=b.querySelector('.channelInfo>svg');if(plus)plus.outerHTML=I('check')}
+ toast('Added @'+n+' to your watch room')
+}
+async function publicGames(page){
+ const t=el('template');t.innerHTML=await get(page===1?'/games':'/games/'+page)
+ return [...t.content.querySelectorAll('.ranked-item')].map(row=>({
+  name:row.querySelector('.ri-name a')?.textContent.trim(),
+  viewers:Number(row.querySelector('.ri-value .to-number-lg')?.textContent),
+  pic:row.querySelector('img')?.getAttribute('src')
+ })).filter(x=>x.name)
+}
+async function publicFind(term){
+ let slug=term.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100)
+ if(!slug)return []
+ const t=el('template');t.innerHTML=await get('/category/'+slug)
+ return [...t.content.querySelectorAll('.media.result')].map(row=>({name:row.querySelector('h5')?.textContent.trim(),pic:row.querySelector('img')?.getAttribute('src')})).filter(x=>x.name)
+}
+let original=[],originCursor=''
+async function fetchGames(ticket,append=false){
+ const version=++searchVersion,more=$('#nextResults'),status=$('#dirStatus')
+ status.textContent='Loading categories…';more.disabled=true
+ let items=[],cursor=''
+ try{
+  if(account){
+   const r=await api(query?'findGames':'topGames',query,append?gameCursor:'')
+   if(r.error)throw Error(r.error)
+   items=r.data.map(g=>({name:g.name,pic:g.box_art_url?.replace('{width}','285').replace('{height}','380')}))
+   cursor=r.pagination?.cursor||''
+   if(!query)try{
+    livePage=append?livePage+3:1
+    let counts=(await Promise.allSettled([livePage,livePage+1,livePage+2].map(publicGames))).flatMap(x=>x.value||[])
+    for(let item of items)item.viewers=counts.find(x=>x.name===item.name)?.viewers
+   }catch{}
+  }else if(query)items=await publicFind(query)
+  else{
+   let page=append?Number(gameCursor):1
+   let pages=await Promise.allSettled([page,page+1,page+2].map(publicGames))
+   items=pages.flatMap(p=>p.value||[])
+   if(!items.length)throw Error('Categories unavailable. Refresh to try again.')
+   if(pages.some(x=>x.value?.length===20))cursor=String(page+3)
+  }
+  if(ticket!==viewId||version!==searchVersion)return
+  let merged=append?games:query?original.filter(x=>x.name.toLowerCase().includes(query.toLowerCase())):[]
+  const seen=new Set(merged.map(x=>x.name))
+  games=[...merged,...items.filter(x=>!seen.has(x.name)&&seen.add(x.name))]
+  gameCursor=games.length>merged.length?cursor:''
+  if(!query){original=games;originCursor=gameCursor}
+  status.textContent=account?'Twitch categories · Viewer counts via TwitchTracker':query?'Twitchmetrics results':'Live estimates via TwitchTracker'
+  paintGames()
+ }catch(err){
+  if(ticket===viewId&&version===searchVersion)status.textContent=err.message||'Unable to load categories. Try refresh.'
+ }finally{if(ticket===viewId&&version===searchVersion)more.disabled=false}
+}
+function paintGames(){
+ if(mode!=='categories')return
+ let grid=$('#categoryGrid');grid.replaceChildren()
+ options(games.flatMap(x=>labels(x.name)))
+ const tag=$('#tagFilter').value
+ let list=sortRows(games.filter(x=>matchTopic(x.name)&&(!tag||labels(x.name).includes(tag))))
+ for(let r of list){
+  let b=el('button','gameCard'),cover=el('span','gameArt'),im=el('img'),title=el('strong'),meta=el('small')
+  cover.innerHTML=I('gamepad-2')
+  im.loading='lazy';im.alt='';im.referrerPolicy='no-referrer'
+  im.src=safePic(r.pic)?.replace(/-\d+x\d+\.jpg$/,'-285x380.jpg')||'https://static-cdn.jtvnw.net/ttv-boxart/'+encodeURIComponent(r.name)+'-285x380.jpg'
+  im.onerror=()=>im.remove();cover.append(im)
+  title.textContent=r.name;b.title=r.name
+  meta.textContent=r.viewers!=null?channelText({viewers:r.viewers})||'0 viewers':labels(r.name)[0]
+  b.append(cover,title,meta)
+  b.onclick=()=>{
+   backState={tag:$('#tagFilter').value,sort:$('#sortDirectory').value,top:directory.scrollTop}
+   window.browseCategory(r.name)
+  }
+  grid.append(b)
+ }
+ $('#resultCount').textContent=list.length+(list.length===1?' category':' categories')
+ if(!list.length)grid.innerHTML='<p class=dim>No matches in these categories. Try a different filter or search.</p>'
+ $('#nextResults').hidden=!gameCursor
+}
+function openGames(restore=false){
+ setView('categories');$('#discover').classList.add('current')
+ if(!restore){query='';topic='';backState=null;games=[];original=[];gameCursor=''}
+ directory.scrollTop=0
+ directory.innerHTML='<div class="row dirHead"><div class=field>'+I('search')+'<input id=findWithin maxlength=80 placeholder="Search categories" aria-label="Search categories"></div><button id=reloadGrid class=square title="Refresh categories">'+I('refresh-cw')+'</button></div><div class="row byline"><small id=resultCount></small><small id=dirStatus role=status></small></div><div id=categoryGrid></div><button class=box id=nextResults hidden>Load more</button>'
+ shell();selects(true)
+ const input=$('#findWithin'),ticket=viewId
+ input.value=query
+ input.oninput=()=>{
+  searchVersion++;clearTimeout(timeout);query=input.value.trim()
+  if(!query&&original.length){games=original;gameCursor=originCursor;$('#nextResults').disabled=false;$('#dirStatus').textContent='';paintGames();return}
+  timeout=setTimeout(()=>{if(ticket===viewId)fetchGames(ticket)},320)
+ }
+ $('#reloadGrid').onclick=()=>fetchGames(ticket)
+ $('#nextResults').onclick=()=>fetchGames(ticket,true)
+ if(restore&&games.length){
+  if(backState){
+   options(games.flatMap(x=>labels(x.name)))
+   $('#tagFilter').value=backState.tag
+   $('#sortDirectory').value=backState.sort
+  }
+  paintGames()
+  if(backState)directory.scrollTop=backState.top
+  backState=null
+ }else fetchGames(ticket)
+}
+window.discoverCategories=openGames
+})()

@@ -1,0 +1,56 @@
+header{gap:14px;height:80px}
+main{height:calc(100dvh - 80px - var(--rim) * 2)}
+.logo img{height:44px;width:44px;filter:drop-shadow(0 3px 5px #0007)}
+.logo{gap:11px;margin-right:18px}
+#navigation{gap:7px;display:flex}
+#navigation button,#settings{height:38px;width:38px}
+form{width:min(540px,43vw)}
+form .field,aside .field{background:linear-gradient(112deg,#ffffff12,#ffffff04 60%,#ffffff10),#08080862;border:1px solid #ffffff3d;box-shadow:inset 0 2px 6px #0007,0 1px 0 #ffffff31;transition:border-color .18s,box-shadow .18s}
+form .field{height:48px;padding-left:17px;gap:12px}
+.field:focus-within,aside .field:focus-within{border-color:#fffd;box-shadow:inset 0 2px 5px #0008,0 0 0 3px #ffffff18}
+input::placeholder{color:#d7d7d7;font-weight:500}
+#suggest{top:56px;background:#1f1f1ff0;backdrop-filter:blur(20px);border-radius:18px}
+button,a{transition:box-shadow .15s,background-color .15s,transform .15s,color .15s}
+:is(button,a):not(:where(.video *,#suggest *,.pull,.reward>button:first-child,.meter,#source,#channels *,#fold)),#settings,#side,.tabs .chosen{
+ background-image:linear-gradient(165deg,#ffffff17,#fff0 54%,#ffffff07),linear-gradient(#ffffff0e,#ffffff07);
+ background-color:#20202080;
+ border:1px solid #ffffff29;
+ box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 1px #0007,0 2px 4px #0004;
+ color:#f2f2f2
+}
+.bar button.square,.reward button.square,dialog button.square,aside nav .square{
+ background-color:#17171730;border-color:#fff1;box-shadow:inset 0 1px 0 #ffffff21,0 1px 3px #0002
+}
+.bar{gap:5px}
+.bar button.square{width:31px;height:31px}
+.bar button svg{width:16px;height:16px}
+.tabs button:not(.chosen):not(.on){background:none;border-color:transparent;box-shadow:none;color:#d0d0d0}
+.tabs .chosen,button.box.on,#side.on,button.on{background-color:#ffffff30;border-color:#ffffff59;box-shadow:inset 0 1px 1px #ffffff57,0 2px 6px #0006}
+#empty button.mint,form button.mint{
+ color:#111;border:1px solid #fff9;background:linear-gradient(145deg,#fff,#e5e5e5 56%,#c9c9c9);
+ box-shadow:inset 0 1px 1px #fff,inset 0 -2px 3px #0003,0 3px 7px #0008
+}
+form button.mint{height:36px;width:36px}
+#empty button.mint{padding:0 23px}
+:is(button,a):not(:disabled,.video *,.pull):hover,#settings:hover,#side:hover{background-color:#ffffff26;transform:translateY(-1px)}
+:is(button,a):not(:disabled,.video *,.pull):active,#settings:active,#side:active,form button.mint:active,#empty button.mint:active{transform:translateY(1px) scale(.97);box-shadow:inset 0 2px 4px #0006}
+button:disabled{opacity:.52;cursor:default}
+.reward button.saved svg{color:#ffd381}
+body.reduce :is(button,a):is(:hover,:active){transform:none!important}
+body.basic :is(button,a):not(.video *,.pull){background-image:none!important;box-shadow:none!important;transform:none!important}
+body.basic button.mint{background-color:#eee!important}
+body.basic .field{box-shadow:none;background:#191919}
+@media(max-width:1120px){header{gap:9px;padding-inline:14px}.logo{margin-right:2px}.logo img{width:37px;height:37px}#navigation{gap:4px}form{width:auto;flex:1}header>.fill{display:none}}
+@media(max-width:740px){#navigation{position:absolute;top:82px;right:17px;display:none}header{gap:6px;padding-inline:9px}.logo img{width:30px;height:30px}form .field{padding-left:9px;gap:5px}.tw{padding:0 9px}}
+
+
+.tabs button.chosen{color:#121212;background:linear-gradient(#fff,#c8c8c8);border-color:#fff9}
+body.basic .tabs .chosen{background:#eee!important}
+@media(max-width:740px){
+ header{height:115px;flex-wrap:wrap;justify-content:space-between;align-content:center;gap:6px}
+ #navigation{display:flex;position:static;margin-right:auto}
+ #navigation .square{width:32px;height:32px}
+ header form{order:10;min-width:100%}
+ header form .field{height:42px}
+ main{height:calc(100dvh - 115px - var(--rim) * 2)}
+}

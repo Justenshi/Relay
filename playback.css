@@ -1,0 +1,49 @@
+/* Each player keeps its original iframe while the stage changes. */
+#wall{isolation:isolate;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+#wall.focused{overflow:hidden}
+#wall.focused .vacant{background:#121212 center/cover;border-radius:19px}
+#wall .focusShade{position:absolute;inset:var(--shadeY) 0 0;backdrop-filter:blur(8px);background:#04040569;animation:shadeIn .2s ease-out;z-index:1;cursor:zoom-out}
+#wall.focused article.spotlight:not(:fullscreen){
+ position:absolute;z-index:2;left:50%;top:var(--spotY);translate:-50% -50%;width:var(--spotWidth);height:var(--spotHeight);
+ box-shadow:0 18px 70px #000b,0 0 0 1px #fff6;animation:stageIn .24s cubic-bezier(.15,.75,.22,1)
+}
+#wall.fit.focused article.spotlight:not(:fullscreen) .video{height:calc(100% - 50px)}
+#wall.trio :is(article,.vacant):nth-last-child(1 of article:not(.spotlight),.vacant){grid-column:1/-1;justify-self:center;width:min(100%,max(400px,38%))}
+#wall.trio article:not(.spotlight,:fullscreen):nth-last-child(1 of article:not(.spotlight),.vacant) .video{height:300px}
+#wall.trio.focused article:nth-child(3):not(.spotlight,:fullscreen){grid-column:auto;width:100%}
+#wall.trio.focused article:nth-child(3):not(.spotlight,:fullscreen) .video{height:calc(var(--row) - 50px)}
+@keyframes stageIn{from{scale:.95;opacity:.5}}
+@keyframes shadeIn{from{opacity:0}}
+.browsing #wall{visibility:visible;pointer-events:none}
+.browsing #directory{background:#101012}
+#wall article{container-type:inline-size}
+#wall .bar{overflow:visible}
+#wall .bar:before{inset:0;clip-path:inset(0)}
+.volumeGroup{position:relative}
+.volumePanel{
+ position:absolute;bottom:100%;left:50%;translate:-50% 0;
+ display:flex;gap:8px;align-items:center;padding:11px 13px;
+ border:1px solid #fff3;border-radius:18px;background:#1a1a1bdc;backdrop-filter:blur(20px);
+ box-shadow:0 8px 26px #0006;opacity:0;visibility:hidden;transform:translateY(4px);
+ transition:opacity .15s,transform .15s,visibility .15s
+}
+.volumeGroup:is(:hover,:focus-within) .volumePanel{opacity:1;visibility:visible;transform:none}
+.volumePanel input{appearance:none;cursor:pointer;margin:0;width:105px;height:18px;background:linear-gradient(to right,#fff var(--level),#ffffff36 var(--level)) center/100% 4px no-repeat}
+.volumePanel input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 5px #0007}
+.volumePanel output{font-size:12px;width:34px;text-align:right;font-variant-numeric:tabular-nums}
+@container(max-width:470px){
+ #wall .bar{gap:3px;padding-inline:8px}
+ #wall .bar strong{font-size:13px;margin-left:4px}
+ #wall .bar .avatar{display:none}
+}
+@container(max-width:375px){
+ #wall .bar button.square{width:26px;height:26px}
+ #wall .volumePanel{left:16px;translate:-32% 0}
+}
+#tray footer{container-type:inline-size}
+#tray #pause,#tray #playAll{flex:none;padding-inline:13px;height:36px}
+#tray #pause svg,#tray #playAll svg{height:15px;width:15px}
+@container(max-width:840px){#tray #status,#tray footer>svg{display:none}}
+@container(max-width:590px){#tray button:is(#pause,#playAll) span{display:none}#tray footer .meter{gap:5px}}
+@container(max-width:405px){#tray footer .meter span{font-size:10px}#tray footer .meter{flex-wrap:wrap}}
+body:has(.grip[style*="s-resize"]:hover) #tray footer{transform:translateY(0);opacity:1;pointer-events:auto}

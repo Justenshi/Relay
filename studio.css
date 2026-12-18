@@ -1,0 +1,25 @@
+#sections #presets{width:34px;padding:0;justify-content:center}
+#saveRoom .field{min-width:0}#saveRoom input{width:100%;min-width:0}
+#saveRoom .mint{padding-inline:16px}
+#roomList{max-height:42vh;overflow:auto;margin-top:12px}
+.presetRow{padding:9px 0;border-top:1px solid #fff2}
+.presetRow .fill{display:block;text-align:left;overflow:hidden;padding:7px 10px;height:auto}
+.presetRow .fill:hover{background:#ffffff12}
+.presetRow strong,.presetRow small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.presetRow small{margin-top:4px;color:#ccc}
+.bar strong[data-grab]{cursor:grab;touch-action:none;user-select:none;min-width:0}
+.bar strong[data-grab] svg{width:13px;height:15px;margin-right:4px;vertical-align:-3px;opacity:.62}
+#wall.focused strong[data-grab]{cursor:auto}
+#wall.sorting article iframe{pointer-events:none}
+#wall.sorting article.dropHere{outline:2px solid #fff;outline-offset:2px}
+.dragName{position:fixed;left:0;top:0;z-index:99;pointer-events:none;background:#f3f3f3;color:#171717;border-radius:20px;padding:9px 16px;box-shadow:0 6px 24px #0009;font-weight:700}
+body.efficient .bar:before,body.efficient .bar:after{display:none!important}
+body.efficient .bar,body.efficient #tray footer{backdrop-filter:none!important;background:#18181af5}
+body.efficient #wall .focusShade{backdrop-filter:blur(4px)}
+body.efficient #wall:not(:empty):has(article){background:#101010}
+@media(max-width:1420px){#eco span,#mute span,#chatToggle span{display:none}}
+@media(max-width:1260px){#sections #discover span,#sections #following span{display:none}}
+@media(max-width:1050px){#sections{gap:0}#sections #watch span{display:none}#sections button{padding:0 4px}section>nav .box{padding-inline:7px}}
+@media(max-width:620px){#sections #watch b:before{content:''}#sections #presets{width:26px}}
+#saveRoom{width:100%;flex:none;gap:10px}#saveRoom button.mint{width:auto;height:44px;white-space:nowrap}dialog:has(#roomList){width:min(500px,92vw)}
+.bar .checkPlay{display:none!important}.needsPlay .bar .checkPlay{display:flex!important;color:#ffd69a}.needsPlay .bar .avatar{display:none}

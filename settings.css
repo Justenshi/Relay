@@ -1,0 +1,29 @@
+main{overflow:hidden}aside{flex-shrink:0}
+.pull{position:fixed;top:76px;right:0;height:calc(100dvh - 76px);width:10px;padding:0;z-index:6;justify-content:end;background:none!important;touch-action:none;cursor:ew-resize}
+.pull:hover{width:24px}.pull span{font-size:27px;border:1px solid #b3b3b378;background:#2d2d2deb;color:var(--a);border-radius:16px 0 0 16px;box-shadow:0 6px 26px #0006;display:grid;place-items:center;min-width:30px;height:76px;transform:translateX(26px);opacity:.6;transition:transform .23s,opacity .2s}
+.pull:is(:hover,:focus-visible,:active) span{transform:none;opacity:1}
+.solid .bar:before,.solid .bar:after{display:none}
+.meter{gap:16px;color:#b2b2b2;font-size:11px;letter-spacing:.25px;font-variant-numeric:tabular-nums}
+.meter b{font-size:12px;color:#eaeaea;margin-left:3px}
+.meter span:first-child b{color:var(--a)}
+dialog:has(#options),dialog:has(#usage){width:596px;max-width:95vw}
+.choices{margin:16px 0 6px}
+.choices button{margin:0;font-size:13px}
+.setting{padding:14px 0;gap:12px;border-bottom:1px solid #ffffff10;cursor:pointer}
+.setting small{font-weight:550;line-height:1.55}
+.setting input{appearance:none;flex:none;width:38px;height:22px;margin:0;border-radius:20px;background:#4b4b4b;cursor:pointer;padding:3px;transition:background .16s}
+.setting input:before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .18s}
+.setting input:checked{background:var(--a)}
+.setting input:checked:before{transform:translateX(16px);background:#282828}
+.setting select{background:#2d2d2d;color:white;border:1px solid #454545;border-radius:8px;font:inherit;font-size:13px;padding:8px;cursor:pointer}
+#actions{margin-top:12px;font-size:13px;flex-wrap:wrap}
+#actions .box,#adjust{color:var(--a)}
+#usage{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 10px;background:#141414;border-radius:12px;padding:14px}
+#usage strong{font-size:19px;color:var(--a)}
+#streams{margin-top:14px}
+.stat{display:grid;grid-template-columns:2fr 1.4fr .7fr .8fr;padding:9px 0;border-bottom:1px solid #ffffff12;font-variant-numeric:tabular-nums}
+.stat span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1130px){#status,footer>svg{display:none}footer .fill{display:none}footer{justify-content:space-between}.meter{gap:10px;padding:0 3px}}
+@media(max-width:640px){.meter{gap:6px;flex-wrap:wrap}.meter span{font-size:10px}.meter b{font-size:10px}#pause{font-size:0}.choices{overflow:auto}#usage{grid-template-columns:1fr 1fr}.pull{width:12px}}
+
+

@@ -1,0 +1,92 @@
+const chat=$('#chat'), channels=$('#channels'), frame=$('#conversation')
+let selected='',folded=false
+function chatUpdate(){
+if(!rooms.has(selected))selected=rooms.keys().next().value||''
+$('#chatToggle').classList.toggle('on',!chat.hidden)
+let showing=aside.classList.contains('forYou')
+$('#side').classList.toggle('on',!aside.hidden&&!showing)
+$('#forYouToggle')?.classList.toggle('on',!aside.hidden&&showing)
+if(pref.follow&&focus&&focus!==chatUpdate.prev)selected=focus;chatUpdate.prev=focus;if(chat.hidden||(pref.sleep&&document.hidden)){frame.replaceChildren();return}
+channels.replaceChildren()
+for(let [n,r] of rooms){
+let b=el('button',selected===n?'on':'')
+b.append(window.profileBadge?.({n})||r.card.querySelector('.avatar').cloneNode(true),n)
+if(n===selected)b.insertAdjacentHTML('beforeend','<span class=fill></span>'+I('check'))
+b.onclick=()=>{selected=n;chatUpdate()};channels.append(b)}
+channels.hidden=folded
+$('#fold').innerHTML='Channels ('+rooms.size+') '+I('chevron-down')
+$('#fold').classList.toggle('folded',folded)
+$('#chatName').textContent=selected?'# '+selected:'Add a stream to view chat'
+$('#pop').hidden=!selected
+$('#pop').href=tw+'popout/'+selected+'/chat?popout='
+if(!selected){frame.replaceChildren();return}
+if(window.useSocialChat && !window.socialError){frame.replaceChildren();window.updateChatView?.();return}
+if(frame.firstChild?.dataset.n===selected)return
+let f=el('iframe');f.title=selected+' Twitch chat';f.dataset.n=selected
+f.src=tw+'embed/'+selected+'/chat?parent='+location.hostname+'&darkpopout'
+frame.replaceChildren(f)
+}
+let lastPanel='rewards',moving=false,drag=null
+const handle=el('button','pull')
+handle.innerHTML='<span>‹</span>';document.body.append(handle)
+function edgeState(){
+handle.hidden=!(chat.hidden&&aside.hidden)||pref.edge===false
+handle.title='Open '+lastPanel+' • click or drag left'
+handle.setAttribute('aria-label',handle.title)
+}
+async function slide(target,show,portion=0){
+let width=target.getBoundingClientRect().width
+if(!width||pref.reduce)return
+let frame=k=>({transform:innerWidth>900?'none':'translateX('+width*k+'px)',opacity:1-k,marginRight:innerWidth>900?-width*k+'px':'0px'})
+let a=target.animate([frame(1-portion),frame(show?0:1)],{duration:show?330:265,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})
+await a.finished;a.cancel()
+}
+async function panel(which){
+if(moving||drag)return
+moving=true;handle.hidden=true
+let target=which==='chat'?chat:aside,old=!chat.hidden?chat:!aside.hidden?aside:null
+let changing=target===aside&&old===aside&&which!==lastPanel
+lastPanel=which
+try{
+if(target===aside){
+ aside.classList.toggle('forYou',which==='channels')
+ $('#hide').setAttribute('aria-label','Collapse '+which)
+ if(which==='channels')window.loadForYou?.()
+}
+if(changing)return
+if(old){await slide(old,false,1);old.hidden=true}
+if(old!==target){target.hidden=false;chatUpdate();await slide(target,true)}
+}finally{moving=false;chatUpdate();edgeState()}
+}
+handle.onpointerdown=e=>{
+if(e.button||moving)return
+handle.setPointerCapture(e.pointerId)
+drag={x:e.clientX,target:lastPanel==='chat'?chat:aside,k:0}
+}
+handle.onpointermove=e=>{
+if(!drag||pref.reduce)return
+let delta=drag.x-e.clientX,t=drag.target
+if(delta<5&&!drag.k)return
+if(t.hidden){t.hidden=false;if(lastPanel==='channels')window.loadForYou?.();chatUpdate()}
+drag.k=Math.min(1,Math.max(0,delta/t.offsetWidth))
+t.style.transform=innerWidth>900?'none':'translateX('+(1-drag.k)*100+'%)'
+t.style.opacity=drag.k
+if(innerWidth>900)t.style.marginRight=-(1-drag.k)*t.offsetWidth+'px'
+}
+handle.onpointerup=handle.onpointercancel=async e=>{
+if(!drag)return
+let {target:t,k}=drag;drag=null
+if(!k&&t.hidden)return
+moving=true
+let show=e.type==='pointerup'&&k>.23
+t.style.transform=t.style.marginRight=t.style.opacity=''
+await slide(t,show,k);t.hidden=!show;moving=false;chatUpdate();edgeState()
+}
+handle.onclick=()=>{if(!moving&&!handle.hidden)panel(lastPanel)}
+edgeState()
+
+$('#fold').onclick=()=>{folded=!folded;chatUpdate()}
+$('#chatToggle').onclick=$('#minChat').onclick=()=>panel('chat')
+$('#side').onclick=$('#hide').onclick=()=>panel('rewards')
+chatUpdate()
+window.refreshChat=chatUpdate
