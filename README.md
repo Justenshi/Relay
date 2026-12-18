@@ -1,12 +1,12 @@
 # Relay for Windows
 
-Watch several Twitch channels in one window, pick the audio you want, and keep chat beside the action.
+Watch Twitch streams and YouTube videos in one window, pick the audio you want, and keep chat beside the action.
 
 [**Download RelaySetup.exe**](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) · [Release notes](https://github.com/Justenshi/Relay/releases/latest) · [Build from source](BUILD.md) · [Report a bug](https://github.com/Justenshi/Relay/issues)
 
-> **Preview update** · YouTube, mixed rooms and video comments are in local testing. The download above installs the published Twitch version. The preview has a separate profile and does not receive automatic updates.
+> **New in 1.4.0** · Watch YouTube and Twitch together. Reopen installed Relay or select **Settings → Updates → Check now**. If you used the separate preview, run the installer above.
 
-[First room](#your-first-room) · [Audio and layout](#audio-and-layout) · [Twitch](#twitch-chat-and-rewards) · [YouTube](#youtube-preview) · [Comments](#video-comments) · [Troubleshooting](#troubleshooting)
+[First room](#your-first-room) · [Audio and layout](#audio-and-layout) · [Twitch](#twitch-chat-and-rewards) · [YouTube](#youtube) · [Comments](#video-comments) · [Troubleshooting](#troubleshooting)
 
 ![Relay watch room with search, playback controls and Rewards](relay-home.png)
 
@@ -44,9 +44,9 @@ In **Settings → Playback**, enable alerts for followed or favorite channels an
 
 ![Playback settings and notification options](relay-settings.png)
 
-## YouTube preview
+## YouTube
 
-In the preview, select the red **YouTube** icon beside Following. The top search field now searches YouTube. Try a topic such as *nature documentary* and press **Enter**.
+Select the red **YouTube** icon beside Following. The top search field now searches YouTube. Try a topic such as *nature documentary* and press **Enter**.
 
 ![YouTube search with video duration, creator name, plus and queue buttons](relay-browse.png)
 
@@ -86,7 +86,7 @@ Open **YouTube account**, complete any available Google sign-in inside the accou
 
 | Symptom | Try this |
 | --- | --- |
-| No YouTube tab | Check the version. The public installer currently provides the Twitch release. |
+| No YouTube tab | Update to 1.4.0 or later and open the installed copy of Relay. |
 | A player stays paused | Select **Play all**, then check the tile for a sign-in, audience or playback prompt. |
 | A tile will not move | Exit focus or fullscreen. With two or more tiles, drag from the center away from buttons and the timeline. |
 | Empty comments | Clear the search, check the video selection and refresh. The creator may have disabled comments. |
