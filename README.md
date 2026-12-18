@@ -1,6 +1,6 @@
 # Relay
 
-**Twitch multiview for Windows** · Private release channel
+**Twitch multiview for Windows** · [Build from source](BUILD.md)
 
 Watch several channels in one room, move the action you care about to the foreground, and keep chat beside it.
 
@@ -38,4 +38,4 @@ In **Settings → Playback**, enable followed channels or favorites and choose *
 - **No Windows banner.** Check Do Not Disturb and Windows notification settings. The first check establishes which channels are already live.
 - **Updating Relay.** Close Relay and run the latest installer. Your room and preferences stay on this PC.
 
-Please keep the installer within the invited group. When reporting bugs, include the Relay version and steps to reproduce. Remove personal details and sign-in codes from screenshots.
+When reporting bugs, include the Relay version and steps to reproduce. Remove personal details and sign-in codes from screenshots.
