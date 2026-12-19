@@ -1,0 +1,28 @@
+name: Organize Relay files
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/organize.yml']
+permissions:
+  contents: write
+jobs:
+  organize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -eu
+          test -f Relay.cs
+          mkdir src screenshots
+          git mv relay-*.png screenshots/
+          for f in *; do
+            if [ -f "$f" ] && [ "$f" != README.md ]; then git mv "$f" src/; fi
+          done
+          sed -i 's|(relay-|(screenshots/relay-|g;s|(BUILD.md)|(src/BUILD.md)|g;s|New in 1.4.0[*][*] · Watch YouTube and Twitch together.|New in 1.5.0** · Browse YouTube Shorts and TikTok, add live streams to your room and hold **Ctrl** to drag a gaming pop-out.|' README.md
+          sed -i '/^## Local build/a\
+          Open PowerShell at the repository root and run `cd src` before following these steps. This public source snapshot predates the latest installer.' src/BUILD.md
+          git add README.md src/BUILD.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Group desktop files and screenshots so the download guide appears first'
+          git push origin HEAD:main
