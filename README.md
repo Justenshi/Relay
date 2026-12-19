@@ -1,121 +1,108 @@
-# <img src="screenshots/relay-icon.png" width="48" alt=""> Relay for Windows
+<div align="center">
+  <img src="screenshots/relay-icon.png" width="84" alt="Relay">
+  <h1>Relay for Windows</h1>
+  <p>Watch Twitch, YouTube and TikTok LIVE side by side. Choose what you hear and keep chat within reach.</p>
+  <p><a href="https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe"><strong>Download Relay for Windows x64 ↓</strong></a> &nbsp; · &nbsp; <a href="https://github.com/Justenshi/Relay/releases/latest">Release notes</a> &nbsp; · &nbsp; <a href="https://github.com/Justenshi/Relay/issues">Report a bug</a></p>
+</div>
 
-Watch Twitch, YouTube and TikTok LIVE together on Windows. Choose which stream you hear, open chat on either side or float a player over a game.
+![Relay watch room with two Twitch streams and two YouTube videos arranged in a grid](screenshots/room-151.jpg)
 
-[**Download RelaySetup.exe**](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) · [Release notes](https://github.com/Justenshi/Relay/releases/latest) · [Build from source](src/BUILD.md) · [Report a bug](https://github.com/Justenshi/Relay/issues)
+*Relay 1.5.1 on Windows. The screenshots use generated video stills and sample channels and comments to illustrate the controls.*
 
-> **Patch 1.5.1** · Snap streams into empty spaces, keep your place on TikTok and control Shorts and TikTok LIVE volume separately. Reopen installed Relay or select **Settings → Updates → Check now**. If you only have Preview, use the Windows installer above.
+[Quick start](#quick-start) · [Twitch](#twitch) · [YouTube](#youtube) · [TikTok](#tiktok) · [Room controls](#room-controls) · [Help](#help)
 
-[First room](#your-first-room) · [Audio and layout](#audio-and-layout) · [Twitch](#twitch-chat-and-rewards) · [YouTube](#youtube) · [TikTok and Shorts](#tiktok-and-shorts) · [Comments](#video-comments) · [Troubleshooting](#troubleshooting)
+## Quick start
 
-![Relay watch room with search, playback controls and Rewards](screenshots/relay-home.png)
+1. **Install Relay.** Download [RelaySetup.exe](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) and launch Relay from Start. You’ll need 64-bit Windows, Edge WebView2 Runtime and .NET Framework 4.8. The installer is unsigned. Check its SHA-256 against the [release notes](https://github.com/Justenshi/Relay/releases/latest) before running it.
+2. **Add your first stream.** Paste a Twitch channel or YouTube video link in the top bar and press **+**. Add another to split the room.
+3. **Choose the audio.** New players start muted. Hover near the bottom of a tile and select **Listen only to this channel**. The other tiles stay muted while you watch.
+4. **Save your lineup.** Click the layers icon, name the room preset and save it. Reopen the preset to restore the channels and layout together.
 
-## Your first room
+Already installed? Open **Settings → Updates → Check now** to review the patch notes and update without a GitHub account.
 
-1. **Install.** Use 64-bit Windows with Edge WebView2 Runtime and .NET Framework 4.8. Close any running copy of Relay. Check the unsigned installer’s SHA-256 against the release notes before running it. Launch Relay from Start.
-2. **Add a channel.** Type a Twitch name or paste a channel URL into the top bar and press **+**. New players start muted.
-3. **Build a lineup.** Open **Discover**, choose a category and add several live channels. Return to **Watch room** to see them together.
-4. **Choose the sound.** Hover near the bottom edge of a player. Pick **Listen only to this channel** to silence the others and open the matching chat. You can switch chats independently afterward.
+## Twitch
 
-## Audio and layout
+![Twitch channel picker beside the watch room with citywalks selected](screenshots/twitch-151.jpg)
 
-| Goal | How |
+**Find streams.** Open **Discover** to browse games and live channels. Press **+** on several channels without leaving the directory, then return to **Watch room**. Connect Twitch to see your **Following** list. The heart opens **For You**.
+
+**Switch conversations.** Open **Chat → Twitch** and choose a channel. Listening to one Twitch stream opens its chat automatically. You can then change chats without changing the audio. Move the sidebar to either side with the top-bar switch.
+
+| Control | What you can do |
 | --- | --- |
-| Start the room | **Play all** starts the players and clears the active player limit. Some streams require a viewer prompt first. |
-| Take a break | **Pause all** keeps the players loaded. **Stop all** unloads them and keeps the lineup. |
-| Adjust one player | Hover over its speaker and move the volume slider. Press **M** for room mute. |
-| Rearrange | Hold the middle of a picture, move it over another tile and release after the layout preview shifts. Stay clear of player controls. |
-| Resize | Drag a corner to enter Free layout. Neighboring tiles share the space. Double-click the resize handle to restore the grid. |
-| Focus | Use the focus icon on a player. Press **Esc** to return to the grid. |
-| Float a stream | Select picture-in-picture. Hold **Ctrl** to drag, resize or close the pop-out. Normal clicks pass through to your game. Relay unloads the room player while it floats and restores it when you close the window. |
-| Save the room | Select the layers icon, name the preset and save it. Updating a preset replaces its previous lineup and layout. |
+| Gift · Rewards | Browse free badges, Drops and subscriber badges. Star a campaign, check its deadline and find streams for its game. |
+| Inbox · My Drops | Check progress and claim available rewards. Twitch determines eligibility and watch credit. |
+| Bell · Notifications | Check unread activity. In **Settings → Playback**, enable live alerts for follows or favorites while Relay is running. |
 
-### Place the last row
-
-Drag a stream into empty space in the last row. The glowing outline previews where the stream will land. Release to place it or press Escape to cancel. A single column uses the full width, so you can reorder vertically.
-
-![Auto fit, column counts and Free layout](screenshots/layout.png)
-
-## Twitch chat and rewards
-
-**Connect Twitch** authorizes read-only access to followed channels. Open **Following** to find who is live. Twitch may ask you to sign in separately for chat or inventory. Use **Back to Relay** to return to your room.
-
-- **Chat** opens the channel list. Select a channel and check its name above the conversation before typing.
-- **Heart** opens For You with followed channels, live streams and categories.
-- **Gift** opens Rewards. Star a campaign to find it again. Check its viewing requirements and deadline.
-- **Inbox** opens My Drops. Use the inventory to confirm your progress and claim available rewards. Opening multiple streams does not guarantee simultaneous credit.
-- **Bell** opens notifications. If Twitch shows its full account view, use the inbox in the Twitch header.
-
-In **Settings → Playback**, enable alerts for followed or favorite channels and try **Test notification**. The first check establishes which channels are already live. Keep Relay running for future alerts. Under **Rewards**, choose which campaign announcements you want.
-
-![Playback settings and notification options](screenshots/relay-settings.png)
+Twitch may ask for a separate sign-in for chat or inventory. Connecting your follows gives Relay read-only access to that list.
 
 ## YouTube
 
-Select the red **YouTube** icon beside Following. The top search field now searches YouTube. Try a topic such as *nature documentary* and press **Enter**.
+![YouTube in Relay with Home, Subscriptions, Channels, Playlists, Continue watching and Queue above video cards](screenshots/youtube-151.jpg)
 
-![YouTube search with video duration, creator name, plus and queue buttons](screenshots/relay-browse.png)
+Select **YouTube** and use the top search bar. Hover for a muted preview, click the thumbnail to play in place or press **+** to watch in the room. Use the list button to queue another video. **Continue watching** remembers playback positions on this PC.
 
-| Action | Result |
+Connect through **YouTube account**, return to Relay and use **Sync videos**. Subscriptions, channels and playlists depend on the session available to Relay. Choose **Live** to find broadcasts and add them to the room.
+
+### Shorts
+
+![Shorts navigation with mute and a separate volume slider](screenshots/shorts-151.jpg)
+
+Choose **YouTube → Shorts** and scroll up or down. Shorts stays in its own feed and remembers its volume separately.
+
+<details>
+<summary><strong>Read comments or follow a YouTube live chat</strong></summary>
+
+Open **Chat → YouTube** or select the speech bubble on a video. Pick a title to switch conversations. Search the loaded comments, expand replies or click a timestamp to jump to that moment. Live broadcasts use live chat when available.
+
+<img src="screenshots/comments-151.jpg" width="330" alt="YouTube video picker, comment search and timestamp links">
+
+</details>
+
+## TikTok
+
+![TikTok For You with a sample vertical broadcast, Add to room button and LIVE volume slider](screenshots/tiktok-151.jpg)
+
+- **For You and Following** let you scroll through clips. Use **Sign in** for your personalized feed. Switch tabs and return to the same feed during your session. **Refresh** reloads it.
+- **LIVE** opens broadcasts. When Relay identifies the creator, choose **+ Add @creator to room**. Ordinary clips stay in the feed.
+- **Sound and chat** stay with TikTok. Use the original controls for clips. Detected LIVE broadcasts get a separate volume slider. Read and send messages in TikTok’s built-in chat.
+
+## Room controls
+
+| To do this | Try this |
 | --- | --- |
-| Hover over a thumbnail | A muted preview starts after a short delay. Move away to dismiss it. |
-| Click the thumbnail | Play inline and stay on the results page. Use **×** or **Esc** to close the player. |
-| Press **+** | Add the full video and enter the watch room. A check mark takes you back to an existing tile. |
-| Press the list icon | Queue a video to play when another YouTube video finishes. Open **Queue** to remove an item. |
-| Scroll down | Relay asks YouTube for more results. Use **Load more** if needed. |
-| Choose **Continue watching** | Resume a saved position from this PC. |
+| Arrange streams | Choose **Auto fit** or one to four columns. Drag a picture into an incomplete row and release when the glowing outline reaches the spot you want. **Esc** cancels. |
+| Resize a tile | Drag a corner to enter **Free layout**. Nearby tiles adjust. Double-click the resize handle to restore the grid. |
+| Focus on one stream | Select the focus icon to enlarge it over the other streams. Press **Esc** to return. |
+| Watch over a game | Pop out a Twitch or YouTube player. Normal clicks pass through to the game. Hold **Ctrl** to drag, resize, change opacity or close it. The room unloads its copy and restores it when you close the pop-out. |
+| Mix sound | Hover over a speaker to adjust one player. Use **Mute all** or press **M** to silence the room. |
+| Take a break | **Pause all** keeps players loaded. **Stop all** unloads them and keeps the lineup. **Play all** restarts the room and clears the active player limit. |
+| Check performance | Hover at the bottom of the room for resource usage. Start with **Eco mode** to reduce effects without lowering video quality. |
 
-### Build a mixed room
+<details>
+<summary><strong>Customize the look and sidebar</strong></summary>
 
-1. Add a Twitch channel, select **YouTube**, then press **+** on a video. You can also paste a YouTube watch link directly into the top bar.
-2. Look for purple outlines on Twitch players and red outlines on YouTube players. Move tiles by dragging the picture. Use a corner to change the size.
-3. Use the mixer beside **Stop all** for individual levels. **Sync videos** aligns ready YouTube players to the focused video or the first ready video. This matches playback time once, so buffering can cause drift.
-4. Use the sidebar switch in the top bar to move chat and rewards to the other side. Relay remembers the choice.
+Open **Settings → Appearance** to change the theme, glass effects, ambient glow and motion. Turn on auto-hide to give video more space. Hover over the sidebar edge to find the handle again.
 
-### Connect YouTube
+<img src="screenshots/appearance-151.jpg" width="490" alt="Relay appearance settings with Chrome theme, glass controls and reduced motion">
 
-Open **YouTube account**, complete any available Google sign-in inside the account panel and choose **Back to Relay**. Check **Subscriptions**, **Channels** and **Playlists**. These depend on the YouTube session available to Relay. Browser sign-in may not carry over. Premium is shown only when detected. Some accounts or videos restrict embedded playback.
+</details>
 
-## TikTok and Shorts
+## Help
 
-Open **TikTok** and choose **For You**, **Following** or **LIVE**. Switch back to the watch room and return to pick up the same feed. **Refresh** starts a fresh page.
+<details>
+<summary><strong>Playback, sign-in and updates</strong></summary>
 
-![TikTok navigation](screenshots/tiktok-feed.png)
+- **A video stays paused.** Press **Play all**, then check the player for a sign-in or audience prompt. Some videos restrict embedded playback.
+- **Your channels are missing.** Sign in to the relevant service inside Relay. Your browser session may be separate. For YouTube, select **Sync videos** afterward.
+- **A pop-out seems stuck.** Hold **Ctrl** while moving the mouse over it to use the controls.
+- **An update is missing.** Check the installed Relay app. Preview builds are separate. You can also close Relay and run the [latest installer](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe).
+- **Uninstall.** Use **Windows Settings → Apps → Installed apps**. Local profile data may remain. Sign out before sharing your PC.
 
-Regular clips use TikTok’s volume control. A separate slider appears when Relay detects a LIVE broadcast. If Relay identifies the creator, **Add to room** brings the stream into your grid. Chat stays inside TikTok.
+</details>
 
-![TikTok LIVE volume in the For You feed](screenshots/tiktok-live.png)
+[Report a bug](https://github.com/Justenshi/Relay/issues) with your version and steps to reproduce it. Remove personal details and private messages from screenshots.
 
-Choose **YouTube → Shorts** and scroll up or down. Shorts remembers its own volume. Short clips stay in the feed.
+[Build guide](src/BUILD.md) · The public source snapshot predates the current Windows installer.
 
-![Shorts mute and volume controls](screenshots/shorts-controls.png)
-
-## Video comments
-
-![Video selector and comment search beside two YouTube videos. Discussion text is illustrative.](screenshots/relay-discussion.png)
-
-*The screenshot uses sample comments to protect viewer privacy.*
-
-1. Add a YouTube video and open **Chat → YouTube comments**, or press the speech bubble on the video’s control bar.
-2. Pick the video from the dropdown. Twitch chat stays separate. Switch back to **Twitch chat** to return to the selected channel.
-3. Use **Load more comments** to fetch another batch. Search filters only what has loaded. Select a thread’s reply button to read available replies.
-4. Select a timestamp such as **1:32** to jump to that point in the selected video. Start the player first.
-5. Use the circular arrow to refresh. Comments are read-only and depend on what YouTube makes available.
-
-## Troubleshooting
-
-| Symptom | Try this |
-| --- | --- |
-| No YouTube tab | Update to 1.4.0 or later and open the installed copy of Relay. |
-| A player stays paused | Select **Play all**, then check the tile for a sign-in, audience or playback prompt. |
-| A tile will not move | Exit focus or fullscreen. With two or more tiles, drag from the center away from buttons and the timeline. |
-| Empty comments | Clear the search, check the video selection and refresh. The creator may have disabled comments. |
-| High system usage | Enable **Eco mode** first. An active player limit or lower background quality can further reduce load. |
-| Missing notifications | Check Windows notification settings and Do Not Disturb, then run **Test notification**. |
-
-To update the published version manually, close Relay and run the latest installer. To uninstall, use **Windows Settings → Apps → Installed apps**. Local profile data can remain on the PC. Sign out before sharing a device.
-
-When [reporting an issue](https://github.com/Justenshi/Relay/issues), include your version, the steps you took and what happened. Remove private messages, sign-in codes and personal details from screenshots.
-
-
-
+Relay is an independent desktop app and is not affiliated with Twitch, YouTube or TikTok.
