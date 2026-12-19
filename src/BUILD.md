@@ -3,6 +3,7 @@
 Relay uses a C# desktop host and a JavaScript, HTML and CSS interface rendered by Edge WebView2.
 
 ## Local build
+Open PowerShell at the repository root and run `cd src` before following these steps. This public source snapshot predates the latest installer.
 
 Use Windows x64, .NET Framework 4.8, Edge WebView2 Runtime, Node.js and PowerShell. Use a dedicated checkout with an empty sibling outputs folder.
 

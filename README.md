@@ -2,13 +2,13 @@
 
 Watch Twitch streams and YouTube videos in one window, pick the audio you want, and keep chat beside the action.
 
-[**Download RelaySetup.exe**](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) · [Release notes](https://github.com/Justenshi/Relay/releases/latest) · [Build from source](BUILD.md) · [Report a bug](https://github.com/Justenshi/Relay/issues)
+[**Download RelaySetup.exe**](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) · [Release notes](https://github.com/Justenshi/Relay/releases/latest) · [Build from source](src/BUILD.md) · [Report a bug](https://github.com/Justenshi/Relay/issues)
 
-> **New in 1.4.0** · Watch YouTube and Twitch together. Reopen installed Relay or select **Settings → Updates → Check now**. If you used the separate preview, run the installer above.
+> **New in 1.5.0** · Browse YouTube Shorts and TikTok, add live streams to your room and hold **Ctrl** to drag a gaming pop-out. Reopen installed Relay or select **Settings → Updates → Check now**. If you used the separate preview, run the installer above.
 
 [First room](#your-first-room) · [Audio and layout](#audio-and-layout) · [Twitch](#twitch-chat-and-rewards) · [YouTube](#youtube) · [Comments](#video-comments) · [Troubleshooting](#troubleshooting)
 
-![Relay watch room with search, playback controls and Rewards](relay-home.png)
+![Relay watch room with search, playback controls and Rewards](screenshots/relay-home.png)
 
 ## Your first room
 
@@ -42,13 +42,13 @@ Watch Twitch streams and YouTube videos in one window, pick the audio you want, 
 
 In **Settings → Playback**, enable alerts for followed or favorite channels and try **Test notification**. The first check establishes which channels are already live. Keep Relay running for future alerts. Under **Rewards**, choose which campaign announcements you want.
 
-![Playback settings and notification options](relay-settings.png)
+![Playback settings and notification options](screenshots/relay-settings.png)
 
 ## YouTube
 
 Select the red **YouTube** icon beside Following. The top search field now searches YouTube. Try a topic such as *nature documentary* and press **Enter**.
 
-![YouTube search with video duration, creator name, plus and queue buttons](relay-browse.png)
+![YouTube search with video duration, creator name, plus and queue buttons](screenshots/relay-browse.png)
 
 | Action | Result |
 | --- | --- |
@@ -72,7 +72,7 @@ Open **YouTube account**, complete any available Google sign-in inside the accou
 
 ## Video comments
 
-![Video selector and comment search beside two YouTube videos. Discussion text is illustrative.](relay-discussion.png)
+![Video selector and comment search beside two YouTube videos. Discussion text is illustrative.](screenshots/relay-discussion.png)
 
 *The screenshot uses sample comments to protect viewer privacy.*
 
