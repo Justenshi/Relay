@@ -1,12 +1,12 @@
-# Relay for Windows
+# <img src="screenshots/relay-icon.png" width="48" alt=""> Relay for Windows
 
-Watch Twitch streams and YouTube videos in one window, pick the audio you want, and keep chat beside the action.
+Watch Twitch, YouTube and TikTok LIVE together on Windows. Choose which stream you hear, open chat on either side or float a player over a game.
 
 [**Download RelaySetup.exe**](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) · [Release notes](https://github.com/Justenshi/Relay/releases/latest) · [Build from source](src/BUILD.md) · [Report a bug](https://github.com/Justenshi/Relay/issues)
 
-> **New in 1.5.0** · Browse YouTube Shorts and TikTok, add live streams to your room and hold **Ctrl** to drag a gaming pop-out. Reopen installed Relay or select **Settings → Updates → Check now**. If you used the separate preview, run the installer above.
+> **Patch 1.5.1** · Snap streams into empty spaces, keep your place on TikTok and control Shorts and TikTok LIVE volume separately. Reopen installed Relay or select **Settings → Updates → Check now**. If you only have Preview, use the Windows installer above.
 
-[First room](#your-first-room) · [Audio and layout](#audio-and-layout) · [Twitch](#twitch-chat-and-rewards) · [YouTube](#youtube) · [Comments](#video-comments) · [Troubleshooting](#troubleshooting)
+[First room](#your-first-room) · [Audio and layout](#audio-and-layout) · [Twitch](#twitch-chat-and-rewards) · [YouTube](#youtube) · [TikTok and Shorts](#tiktok-and-shorts) · [Comments](#video-comments) · [Troubleshooting](#troubleshooting)
 
 ![Relay watch room with search, playback controls and Rewards](screenshots/relay-home.png)
 
@@ -27,8 +27,14 @@ Watch Twitch streams and YouTube videos in one window, pick the audio you want, 
 | Rearrange | Hold the middle of a picture, move it over another tile and release after the layout preview shifts. Stay clear of player controls. |
 | Resize | Drag a corner to enter Free layout. Neighboring tiles share the space. Double-click the resize handle to restore the grid. |
 | Focus | Use the focus icon on a player. Press **Esc** to return to the grid. |
-| Float a stream | Select picture-in-picture. Drag the picture, resize at the edges and hover near the top for opacity and close controls. |
+| Float a stream | Select picture-in-picture. Hold **Ctrl** to drag, resize or close the pop-out. Normal clicks pass through to your game. Relay unloads the room player while it floats and restores it when you close the window. |
 | Save the room | Select the layers icon, name the preset and save it. Updating a preset replaces its previous lineup and layout. |
+
+### Place the last row
+
+Drag a stream into empty space in the last row. The glowing outline previews where the stream will land. Release to place it or press Escape to cancel. A single column uses the full width, so you can reorder vertically.
+
+![Auto fit, column counts and Free layout](screenshots/layout.png)
 
 ## Twitch chat and rewards
 
@@ -70,6 +76,20 @@ Select the red **YouTube** icon beside Following. The top search field now searc
 
 Open **YouTube account**, complete any available Google sign-in inside the account panel and choose **Back to Relay**. Check **Subscriptions**, **Channels** and **Playlists**. These depend on the YouTube session available to Relay. Browser sign-in may not carry over. Premium is shown only when detected. Some accounts or videos restrict embedded playback.
 
+## TikTok and Shorts
+
+Open **TikTok** and choose **For You**, **Following** or **LIVE**. Switch back to the watch room and return to pick up the same feed. **Refresh** starts a fresh page.
+
+![TikTok navigation](screenshots/tiktok-feed.png)
+
+Regular clips use TikTok’s volume control. A separate slider appears when Relay detects a LIVE broadcast. If Relay identifies the creator, **Add to room** brings the stream into your grid. Chat stays inside TikTok.
+
+![TikTok LIVE volume in the For You feed](screenshots/tiktok-live.png)
+
+Choose **YouTube → Shorts** and scroll up or down. Shorts remembers its own volume. Short clips stay in the feed.
+
+![Shorts mute and volume controls](screenshots/shorts-controls.png)
+
 ## Video comments
 
 ![Video selector and comment search beside two YouTube videos. Discussion text is illustrative.](screenshots/relay-discussion.png)
@@ -96,3 +116,6 @@ Open **YouTube account**, complete any available Google sign-in inside the accou
 To update the published version manually, close Relay and run the latest installer. To uninstall, use **Windows Settings → Apps → Installed apps**. Local profile data can remain on the PC. Sign out before sharing a device.
 
 When [reporting an issue](https://github.com/Justenshi/Relay/issues), include your version, the steps you took and what happened. Remove private messages, sign-in codes and personal details from screenshots.
+
+
+
