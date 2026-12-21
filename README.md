@@ -9,6 +9,14 @@
 
 *Relay 1.6.0 · Compact Glass. Screenshots show the Windows interface with simulated feeds and sample channels.*
 
+## 1.6.1 · Watch room improvements
+
+Choose a column count to fill the width, or **Auto fit** to prioritize seeing the whole room. Drag a stream over another and release inside the outline to swap them. Hold **Shift** for free placement. Press **Ctrl+Z** to undo.
+
+Open **…** on a tile to pin it as primary or lock its size. Relay can remember arrangements for up to 20 channel groups. Explore **Settings → Motion** for animation levels and **Appearance** for wallpapers and accents.
+
+[Read the full patch notes](src/Patch.txt)
+
 ## Quick start
 
 1. [Download RelaySetup.exe](https://github.com/Justenshi/Relay/releases/latest/download/RelaySetup.exe) and run it on Windows x64 with Microsoft Edge WebView2 installed. No GitHub account is required.
@@ -32,7 +40,7 @@ The side panel holds **Chat**, **For you**, **Rewards**, **My Drops** and **Noti
 - **Search** inside YouTube. Relay keeps up to 20 recent searches per service on this PC. Select **Clear history** in the search menu to remove that list.
 - **Preview** by hovering silently or clicking a thumbnail to play in place. The volume slider below a pinned preview starts at 15%.
 - **Add** a regular video with **+**, then press Play in the room. Live streams can start automatically. Some videos require sign-in or restrict embedding.
-- **Watch more** opens suggestions from videos already loaded in Relay, ranked by channel and title. When a video ends, a queued video takes priority.
+- **Watch more** docks suggestions beside the room using videos already loaded in Relay, ranked by channel and title. When a video ends, a queued video takes priority.
 - Connect your account for subscriptions, channels and playlists. Use **Sync videos** to refresh. Choose **Shorts** for a separate scrolling feed.
 
 ## TikTok
@@ -58,3 +66,4 @@ If playback stalls, check the player for a sign-in prompt and try **Play all**. 
 [Report a bug](https://github.com/Justenshi/Relay/issues) with your version and steps to reproduce it. Remove personal details from screenshots. · [Build from source](src/BUILD.md)
 
 Relay is an independent desktop app and is not affiliated with Twitch, YouTube or TikTok.
+
