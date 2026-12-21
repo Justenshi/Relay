@@ -2,7 +2,7 @@
 function splitResize(initial,name,dx,dy,corner){
  const out=structuredClone(initial),a=out[name],all=Object.values(out)
  const w=wall.clientWidth-2,h=Math.max(wall.clientHeight-2,...all.map(t=>t.y+t.h))
- if(all.some(t=>t.w<400||t.h<(pref.hideBars?300:350)||t.x<0||t.y<0||t.x+t.w>w+2))return null
+ if(all.some(t=>t.w<400||t.h<((pref.liveTint||pref.hideBars)?300:350)||t.x<0||t.y<0||t.x+t.w>w+2))return null
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(n)))
  function split(pos,span,other,extent,min,end,delta,reverse){
   if(!delta)return
@@ -34,7 +34,7 @@ function splitResize(initial,name,dx,dy,corner){
   }
  }
  split('x','w','y','h',400,w,dx,corner.includes('w'))
- split('y','h','x','w',pref.hideBars?300:350,h,dy,corner.includes('n'))
+ split('y','h','x','w',(pref.liveTint||pref.hideBars)?300:350,h,dy,corner.includes('n'))
  for(const t of all){
   if(t.x<0||t.y<0||t.x+t.w>w+2||t.y+t.h>h)return null
   if(all.some(b=>b!==t&&t.x+t.w+10>b.x&&b.x+b.w+10>t.x&&t.y+t.h+10>b.y&&b.y+b.h+10>t.y))return null

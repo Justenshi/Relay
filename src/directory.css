@@ -65,3 +65,10 @@ header .tw .wide{max-width:130px;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:930px){#sections button{padding:0 4px}section>nav{gap:3px}}
 @media(max-width:620px){#sections #watch span{display:none}#sections #watch b:before{content:'Room '}}
 .bar strong.isFollowed:after{content:" ♥";font-size:12px;color:#c5f7ea} #importNow,#advancedSync{justify-content:center}
+.tileWrap:has(.autoLive) .channelInfo .fill{margin-right:38px}
+.tileWrap>.autoLive{display:grid;place-items:center;position:absolute;right:76px;bottom:18px;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #ffffff24;background:#ffffff09;color:#ccc9d4;transition:background .18s,color .18s,box-shadow .18s}
+.tileWrap:has(.poster)>.autoLive{right:43px}
+.tileWrap>.autoLive:hover,.tileWrap>.autoLive:focus-visible{background:#a67aff33;color:#eadfff}
+.tileWrap>.autoLive[aria-pressed=true]{color:#e0c6ff;background:#974cff38;border-color:#b689ff99;box-shadow:0 0 13px #994aff32}
+.autoLive[aria-pressed=true] svg{fill:currentColor}
+

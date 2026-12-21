@@ -1,0 +1,53 @@
+.discussionTabs,.commentHead,.commentAuthor{display:flex;align-items:center;gap:6px}
+.discussionTabs{margin:0 12px 12px;padding:4px;background:#0005;border-radius:20px}
+.discussionTabs button{flex:1;white-space:nowrap;font-size:11px;padding:0 6px}
+.discussionTabs button[aria-pressed=true]{background:#ffffff24;box-shadow:inset 0 1px #fff3}
+.discussionTabs button:last-child[aria-pressed=true]{background:#fa425333;color:#ffdce0}
+#chat:not(.readingYT) .videoDiscussion,#chat.readingYT :is(#fold,#channels,#chatTitle,#conversation),.discussionTabs[hidden],.commentEntry[hidden],.moreComments[hidden]{display:none!important}
+.videoDiscussion{display:flex;flex-direction:column;min-height:0;flex:1;gap:10px;padding:0 16px 14px}
+.videoDiscussion input,.commentHead select{border:1px solid #fff2;background:#18181cd9;color:#eee;border-radius:13px;font:inherit;font-size:12px;padding:10px;width:100%;min-width:0}
+.commentList{overflow:auto;min-height:0;flex:1;scrollbar-width:thin}
+.commentEntry{padding:14px 5px;border-bottom:1px solid #ffffff15;user-select:text}
+.commentEntry p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:13px;color:#eee}
+.commentAuthor img{width:26px;height:26px;border-radius:50%}
+.commentAuthor strong{font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.commentAuthor small{margin-left:auto;white-space:nowrap}
+.videoDiscussion small{color:#aaa;font-size:11px}
+.commentEntry p button{display:inline;height:auto;padding:0 3px;color:#96caff;background:transparent}
+.moreComments{background:#fff1;font-size:12px}
+
+.threadReplies{height:25px;padding:0 10px;color:#a6d3ff;font-size:11px}.threadBody{border-left:1px solid #fff3;padding-left:9px;margin-left:10px}.threadBody p{font-size:12px}
+.videoDiscussion,.commentHead,.commentEntry,.commentList{min-width:0}
+.commentHead select{flex:1;width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.commentList{scrollbar-gutter:stable;padding-right:6px}
+.commentEntry{padding:16px 3px 14px}
+.commentAuthor{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 10px}
+.commentAuthor :is(img,.initial){grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;object-fit:cover}
+.commentAuthor small{margin:0;overflow:hidden;text-overflow:ellipsis}
+.commentAuthor strong{font-size:13px}
+.commentEntry p{margin:10px 0;line-height:1.55}
+.voteRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.videoDiscussion .voteRow button{width:auto;min-width:32px;height:30px;padding:0 9px;border-radius:16px;background:#ffffff09;box-shadow:none;border:1px solid #ffffff12;font-size:12px;display:flex;justify-content:center;align-items:center;gap:6px}
+.voteRow svg{width:15px;height:15px}
+.voteRow span:empty{display:none}
+.videoDiscussion .voteRow button:hover,.videoDiscussion .voteRow button[aria-pressed=true]{color:var(--a);background:#ffffff21;border-color:var(--a)}
+.voteRow .threadReplies{margin-left:auto;max-width:100%;overflow:hidden}
+.threadBody{margin-top:10px;overflow-wrap:anywhere}
+.threadBody:empty{display:none}
+#wall article[data-n^="yt:"] .bar strong{display:flex;align-items:center;min-width:0;white-space:nowrap;line-height:20px;overflow:hidden;flex:1}
+#wall article[data-n^="yt:"] .bar strong svg{flex:none}
+#wall article[data-n^="yt:"] .bar .fill{flex:0}
+.bar .rollTitle{display:block;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bar .avatar.ytFace{width:29px;height:29px}
+@media(prefers-reduced-motion:no-preference){
+.bar:is(:hover,:focus-within) .rollTitle.long{overflow:visible;text-overflow:clip;animation:readTitle var(--duration) linear infinite}
+.bar strong:has(.rollTitle.long){mask-image:linear-gradient(90deg,transparent,#000 6px,#000 calc(100% - 12px),transparent)}
+@keyframes readTitle{0%,14%{transform:none;opacity:1}78%,90%{transform:translateX(var(--shift));opacity:1}94%{transform:translateX(var(--shift));opacity:0}95%{transform:none;opacity:0}100%{opacity:1}}
+}
+body[data-skin="1"]{--a:#ffb5d6;--pane:#28101ddb;--ink:#110912;--bloom:#9b185a;--glint:#713eb5;--angle:148deg}
+body[data-skin="2"]{--a:#9ceaff;--pane:#091c30da;--ink:#050b19;--bloom:#105789;--glint:#3bc5cc;--angle:32deg}
+body[data-skin="3"]{--a:#90f3c6;--pane:#0b241fde;--ink:#061310;--bloom:#116654;--glint:#b4bd70;--angle:205deg}
+body[data-skin="4"]{--a:#ffc295;--pane:#2a1721dc;--ink:#160f1d;--bloom:#af442c;--glint:#b268d6;--angle:72deg}
+body[data-skin]:not([data-skin="0"]):not(.flat){background:radial-gradient(ellipse 75% 65% at 92% 112%,var(--glint),transparent 80%),linear-gradient(var(--angle),var(--bloom),transparent 46%),var(--ink) url(/art) center/cover;background-blend-mode:screen,screen,soft-light}
+body[data-skin]:not([data-skin="0"]) :is(header,dialog,#chat,aside,.tabs .chosen,#sections .chosen){background-color:var(--pane);border-color:color-mix(in srgb,var(--a) 25%,transparent)}
+body[data-skin]:not([data-skin="0"]) :is(input,select){accent-color:var(--a)}

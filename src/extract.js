@@ -36,7 +36,7 @@
   const key=text+(img?.src||'')
   if(!text||used.has(key))continue
   used.add(key);window.relayRows.push(n)
-  rows.push({text,image:img?.src||''})
+  rows.push({text,label:img?.alt||'',image:img?.src||''})
   if(rows.length>=150)break
  }
  return rows.length?{rows}:null

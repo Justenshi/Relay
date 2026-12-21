@@ -1,0 +1,100 @@
+
+#tikTab svg{color:#fff;filter:drop-shadow(-1px 0 #28ede8) drop-shadow(1px 0 #ff2355)}
+#tikTab.current{background:#1b3337}
+#sections #tikTab{white-space:nowrap}
+@media(max-width:1660px){#sections #tikTab span{display:none}}
+@media(max-width:1100px){#sections button span{display:none}#sections button{padding-inline:7px}}
+#directory:has(.mediaPage){padding:12px 14px;overflow:hidden}
+.mediaPage{height:100%;display:flex;flex-direction:column}
+.feedStage,.liveStage{flex:1;min-height:0;overflow:auto;line-height:1.55;color:#ccc;padding:12px}
+.liveStage p{font-size:13px;overflow-wrap:anywhere;border-bottom:1px solid #fff1;padding-bottom:8px}
+.ytNav{animation:unfold .28s cubic-bezier(.15,.7,.25,1)}
+@keyframes unfold{from{transform:translateY(-9px);opacity:0}}
+.isLive .ytDuration{background:#e11b35}
+#wall article.tikTile .video{height:calc(100% - 48px)!important}#wall article.tikTile[data-n]{--live-outline:46,233,225!important}
+#wall .tikTile>.bar{opacity:1!important;pointer-events:auto!important;transform:none!important}
+#wall .tikTile .bar strong{white-space:nowrap;min-width:0}
+#chat .discussionTabs button[hidden],.videoDiscussion select,.videoChoices[hidden],.videoDiscussion:not(.isStream) .liveStage,.videoDiscussion.isStream :is(input,.commentList,.moreComments,small){display:none!important}
+#chat .discussionTabs button{min-width:0}
+.discussionTabs button:nth-child(2)[aria-pressed=true]{background:#ff32532a}
+.videoChoices{max-height:min(20vh,188px);overflow:auto;flex-shrink:0}
+.videoFold,.videoChoices button{width:100%;background:#ffffff05;border:1px solid transparent;border-radius:20px;display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px;padding:5px 10px}
+.videoFold{flex:1}
+.videoChoices button.on,.videoChoices button:hover{background:#fff2;border-color:#fff3}
+.videoChoices button span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.videoChoices .avatar{width:24px;height:24px;flex:none}
+body:is([data-skin="5"],[data-skin="8"]){--a:#c4a4ff;--pane:#211339ef;--ink:#100b19;--bloom:#6831bc;--glint:#a16aff;--angle:154deg;--logo:"Twitch"}
+body:is([data-skin="6"],[data-skin="8"][data-platform="youtube"]){--a:#ff9396;--pane:#2b1016ed;--ink:#100708;--bloom:#8c0b21;--glint:#ff3147;--angle:42deg;--logo:"YouTube"}
+body:is([data-skin="7"],[data-skin="8"][data-platform="tiktok"]){--a:#6afaf5;--pane:#0b1c21ef;--ink:#030508;--bloom:#00767b;--glint:#ff174f;--angle:140deg;--logo:"TikTok"}
+body:is([data-skin="5"],[data-skin="6"],[data-skin="7"],[data-skin="8"]) #directory{background:linear-gradient(130deg,var(--pane),var(--ink) 70%)}
+body:not(.flat) #empty:after{content:var(--logo);color:var(--a);opacity:.28;letter-spacing:4px;font-size:17px;font-weight:800;display:block;margin:20px}
+#hub-inventory,#hub-notifications{position:relative}
+.hasNews:after{content:"";position:absolute;right:0;top:0;background:#ff4d68;width:8px;height:8px;border-radius:50%;box-shadow:0 0 7px #ff4265;animation:notifyGlow 2s ease-in-out infinite}
+@keyframes notifyGlow{50%{opacity:.48;transform:scale(.8)}}
+.reduce .ytNav,.reduce .hasNews:after{animation:none}
+@media(prefers-reduced-motion:reduce){.ytNav,.hasNews:after{animation:none}}
+#rewardState{display:flex;gap:6px;align-items:center;margin:4px 14px;color:#ccc;font-size:11px}
+#rewardState button{padding:0 9px;font-size:11px}
+#rewardState span{flex:1}
+
+aside.forYou #rewardState,#rewardState button[hidden],.ytNav button[hidden]{display:none!important}
+
+#chat .videoDiscussion .discussionTabs button{min-width:0}
+#chat .videoChoices .avatar img{width:100%;height:100%;object-fit:cover}
+body[data-skin="8"]:has(.tikTile):not(.browsing){--a:#65fff6;--bloom:#00767b;--glint:#ff2355;--pane:#0b1c21ef}
+body[data-skin="8"]:has(article[data-n^="yt:"]):not(:has(.tikTile)):not(.browsing){--a:#ffa3a7;--bloom:#8c0b21;--glint:#ff3147;--pane:#281014ef}
+#chat .videoChoices button{margin-bottom:3px}
+#chat .videoChoices button span:nth-child(2){min-width:0}
+@media(max-width:900px){#sections #watch span{display:inline}}
+
+#chat #conversation{margin:0 0 8px;min-width:0}
+#conversation iframe{display:block}
+
+
+
+.mediaPage .ytNav{flex-wrap:wrap}
+.feedVolume{display:flex;gap:6px;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}
+.feedVolume[hidden]{display:none}
+.feedVolume input{width:clamp(72px,8vw,130px);accent-color:white}
+.feedVolume output{width:37px}
+@keyframes seamHint{
+ 0%,76%,100%{opacity:.3;filter:none}
+ 85%{opacity:1;filter:drop-shadow(0 0 4px #fffd);d:path("M18.5 0 L18.5 32 Q18.5 36 20.5 38 L27 46 Q28.5 48 27 50 L20.5 58 Q18.5 60 18.5 64 L18.5 96")}
+}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce) :is(#minChat,#hide,.pull):not(:hover,:active,:focus-visible) path{
+d:path("M18.5 0 L18.5 32 Q18.5 36 18.5 38 L18.5 46 Q18.5 48 18.5 50 L18.5 58 Q18.5 60 18.5 64 L18.5 96");
+stroke-width:1;stroke:white;animation:seamHint 9s ease-in-out -5s infinite}
+}
+
+.onMonitor .video{background:linear-gradient(145deg,#28282b,#121214)}
+.floatNote{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:8px;color:#ddd}
+.floatNote svg{width:26px;height:26px;margin-bottom:4px}
+.floatNote small{color:#aaa}
+#roomMixer{flex-shrink:0}
+.mixLine{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,1.3fr) 42px 32px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff17}
+.mixLine span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mixLine input{width:100%;accent-color:white}
+.mixLine output{font-variant-numeric:tabular-nums;text-align:right}
+.mixLine:first-child{font-weight:750}
+.mixLine:first-child input{grid-column:2/4}
+#mixRows{max-height:55vh;overflow:auto;min-width:min(390px,72vw);margin-bottom:14px}
+#sessionInfo{color:#bbb}
+@media(max-width:1100px){#roomMixer{display:none}}
+
+#shareLineup{margin:12px 0;width:100%}#lineup{display:block;width:100%;padding:12px;color:white;background:#101014;border:1px solid #fff3;border-radius:12px;resize:vertical}
+#devBox{display:grid;gap:10px;padding:14px 0;font-size:13px}
+#devBox small{color:#c6a9ff}
+#devEvents,#devPlayers{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-height:130px;overflow:auto;margin:0}
+#devEvents{background:#0005;border-radius:12px;padding:12px}
+#devStrip{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:25;background:#16121cf0;border:1px solid #ad7aff66;color:#dbc8ff;white-space:pre;padding:7px 14px;border-radius:15px;font:12px Consolas}
+.choices{overflow-x:auto}.choices button{flex-shrink:0}
+dialog:has(#devBox){width:min(720px,95vw);max-height:94vh;overflow:auto}
+#devBox{min-width:0;grid-template-columns:minmax(0,1fr);padding:10px 0}
+#devLoad{font:600 15px system-ui;word-spacing:3px}
+#devTabs{display:flex;flex-wrap:wrap;gap:6px}
+#devTabs button{font-size:12px;padding:7px 12px}
+#devTabs [aria-pressed=true]{background:#dfd2ff;color:#151126}
+#devPicker{max-width:100%;width:100%;background:#27242e;color:white;border:1px solid #ffffff25;border-radius:10px;padding:8px}
+#devEvents{min-height:75px;max-height:min(23vh,220px);font:13px/1.6 Consolas,monospace;color:#e3ddf2}
+dialog:has(#devBox) #actions{flex-wrap:wrap}

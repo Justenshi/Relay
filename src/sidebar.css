@@ -1,0 +1,9 @@
+body.sidebarLeft main>aside{order:-1}
+body.sidebarLeft main>aside{border-right:0}
+body.sidebarLeft main>aside::before{left:auto;right:0}
+body.sidebarLeft #hide,body.sidebarLeft #minChat{left:auto;right:-18px;transform:scaleX(-1)}
+body.sidebarLeft .pull{left:0;right:auto}
+body.sidebarLeft .pull svg{transform:none}
+body.sidebarLeft .pull:is(:hover,:focus-visible,:active) svg{transform:translateX(2px)}
+@media(max-width:900px){body.sidebarLeft main>aside{left:0;right:auto}}
+@media(prefers-reduced-motion:reduce){#hide path,#minChat path,.pull svg{transition:none}}

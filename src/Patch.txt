@@ -1,0 +1,7 @@
+Relay 1.6.0 | Compact Glass
+
+• Updated navigation, focus mode and borderless pop-outs
+• YouTube shelves, recent searches, Watch more and quieter previews
+• Regular YouTube videos start paused. Live streams retain autoplay.
+• TikTok temporarily mutes the watch room
+• Automatic category loading and Twitch auto-add

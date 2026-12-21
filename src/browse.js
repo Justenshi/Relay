@@ -1,5 +1,5 @@
 function setView(which){
- mode=which;viewId++
+ window.leaveFeed?.();mode=which;window.relayTrace?.view(which);document.body.dataset.platform=(which==='youtube'||which==='shorts')?'youtube':which==='tiktok'?'tiktok':'twitch';mix();viewId++;window.ytViewChanged?.(which)
  for(let id of ['watch','discover','following'])$('#'+id).classList.toggle('current',which===id||which==='saved'&&id==='following'||which==='results'&&id==='discover')
  directory.hidden=which==='watch'
  wall.inert=which!=='watch'
@@ -13,6 +13,7 @@ function paintGrid(){
  grid.replaceChildren()
  let needle=$('#findWithin').value.trim().toLowerCase()
  let list=rows.filter(r=>[r.n,r.name,r.game,r.title].join(' ').toLowerCase().includes(needle))
+ if($('#autoOnly')?.classList.contains('chosen'))list=list.filter(window.autoLiveFilter())
  list=window.filteredDirectory?.(list)||list
  for(let r of list){
   let b=el('button','channelTile');b.title=(rooms.has(r.n)?'Show ':'Add ')+r.n
@@ -26,7 +27,7 @@ function paintGrid(){
   let texts=el('div','fill')
   texts.innerHTML='<strong>'+esc(r.name||r.n)+'</strong><small>'+esc(r.game||r.title||(r.live?'Live now':r.live===false?'Offline':'Status unavailable'))+'</small>'
   info.append(texts);info.insertAdjacentHTML('beforeend',I(rooms.has(r.n)?'check':'plus'));b.append(info)
-  b.dataset.login=r.n;b.onclick=()=>window.addFromBrowser(r.n,b);let tile=el('div','tileWrap');tile.append(b);let star=button(tile,'Save','star',()=>starChannel(r.n,star));setStar(r.n,star);grid.append(tile)
+  b.dataset.login=r.n;b.onclick=()=>window.addFromBrowser(r.n,b);let tile=el('div','tileWrap');tile.append(b);let star=button(tile,'Save','star',()=>starChannel(r.n,star));setStar(r.n,star);window.autoLiveButton(tile,r);grid.append(tile)
  }
  $('#resultCount').textContent=list.length+' '+(list.length===1?'channel':'channels')
  if(mode==='saved'&&!pref.savedChannels.length){grid.innerHTML='<div class=join>'+I('star')+'<h2>Save your favorite channels</h2><p>Star channels in Discover to see them here. '+(account?'Your Twitch follows are in the All tab.':'Connect Twitch to import your full Following list.')+'</p><button id=goLive class=mint>Explore live channels</button></div>';$('#goLive').onclick=()=>browse('discover')}
@@ -36,7 +37,7 @@ function paintGrid(){
 async function loadView(ticket,append=false){
  let status=$('#dirStatus')
  if(!status)return
- status.textContent='Loading channels…'
+ status.classList.remove('loaded');status.textContent='Loading channels…'
  $('#nextResults').disabled=true
  let list=[],cursor=''
  try{
@@ -68,6 +69,7 @@ async function loadView(ticket,append=false){
  if(ticket!==viewId)return
  if(account&&mode==='following'){if(!followLive)followingSet.clear();for(let x of list)followingSet.add(x.n);markFollowed()}
  rows=normalize(append?rows.concat(list):list);pageAfter=cursor
+ if(mode==='following'&&account)status.classList.add('loaded')
  status.textContent=mode==='saved'?'Saved on this PC · Status from IVR':account?'Twitch · '+account:mode==='following'?'Imported list · Live status via IVR · Update from the account menu':mode==='discover'?'TwitchTracker and IVR · Public live listings may lag':'Twitchmetrics and IVR · Public results may be incomplete'
  paintGrid()
  }catch(e){if(ticket===viewId)status.textContent=e.message}
@@ -92,6 +94,7 @@ function browse(which,s=''){
  }
  $('#findWithin').oninput=paintGrid
  window.addDiscoveryControls?.(which)
+ window.compactFilters?.(which)
  $('#reloadGrid').onclick=()=>{lookup.clear();importedCache=null;browse(which,s)}
  $('#nextResults').onclick=()=>loadView(viewId,true)
  loadView(viewId)
@@ -109,4 +112,5 @@ async function checkAccount(){
 }
 checkAccount();setInterval(checkAccount,55*60*1000)
 setInterval(()=>{if(!document.hidden&&mode==='following'&&hasFollows()&&followLive&&!pageAfter&&!$('#findWithin')?.value)loadView(viewId)},90000)
+
 

@@ -36,7 +36,13 @@ function attachPicture(container,src,cls){
  const image=el('img',cls)
  image.alt='';image.loading=container.classList.contains('avatar')?'eager':'lazy';image.referrerPolicy='no-referrer'
  const small=cls==='face'?src.replace(/-profile_image-\d+x\d+\./,'-profile_image-70x70.'):src
- image.onerror=()=>{if(image.src===small&&small!==src)image.src=src;else image.remove()}
+ image.onerror=()=>{if(image.src===small&&small!==src)image.src=src;else{
+ image.remove()
+ if(cls==='face'&&container.dataset.login&&!container.dataset.retry){
+  container.dataset.retry='1';faces.delete(container.dataset.login)
+  setTimeout(()=>{if(container.isConnected)pictures.observe(container)},1500)
+ }
+}}
  image.onload=()=>image.classList.add('ready')
  image.src=small;container.append(image);return image
 }
@@ -47,6 +53,8 @@ async function hydrateFaces(nodes){
   try{
    const people=account?(await api('people',batch.join(','))).data.map(fromHelix):await profiles(batch)
    for(let p of people)remember(faces,p.n,p.pic)
+   const missing=batch.filter(n=>!cached(faces,n))
+   if(account&&missing.length)try{for(const p of await profiles(missing))remember(faces,p.n,p.pic)}catch{}
    for(let {n,container} of nodes)if(batch.includes(n)&&container.isConnected)attachPicture(container,cached(faces,n),'face')
   }catch{}
  }
@@ -78,7 +86,7 @@ window.profileBadge=r=>{
  return avatar
 }
 function loadTileFace(card){
- if(!card.matches?.('article[data-n]'))return
+ if(!card.matches?.('article[data-n]')||/^(yt|tt):/.test(card.dataset.n))return
  const avatar=card.querySelector('.bar .avatar')
  if(!avatar||avatar.classList.contains('fyAvatar'))return
  const badge=window.profileBadge({n:card.dataset.n})

@@ -24,7 +24,7 @@ function shell(){
    topic=topic===name?'':name
    for(let a of bar.children)a.setAttribute('aria-pressed',String(a.textContent===topic))
    $('#tagFilter').value=''
-   if(mode==='categories')paintGames();else paintGrid()
+   if(mode==='categories'){paintGames();fillTopic()}else paintGrid()
   }
  })
  let tabs=el('div','browseTabs')
@@ -126,10 +126,20 @@ async function fetchGames(ticket,append=false){
   gameCursor=games.length>merged.length?cursor:''
   if(!query){original=games;originCursor=gameCursor}
   status.textContent=account?'Twitch categories · Viewer counts via TwitchTracker':query?'Twitchmetrics results':'Live estimates via TwitchTracker'
-  paintGames()
+  paintGames();if(!append&&topic)setTimeout(fillTopic,0)
  }catch(err){
   if(ticket===viewId&&version===searchVersion)status.textContent=err.message||'Unable to load categories. Try refresh.'
  }finally{if(ticket===viewId&&version===searchVersion)more.disabled=false}
+}
+let fillToken=0
+async function fillTopic(){
+ const token=++fillToken,ticket=viewId,t=topic
+ for(let i=0;i<8&&t&&token===fillToken&&ticket===viewId&&mode==='categories'&&gameCursor&&!query;i++){
+  const grid=$('#categoryGrid'),btn=$('#nextResults')
+  if(!grid||btn.disabled||grid.offsetHeight>directory.clientHeight+150)return
+  const prev=gameCursor;await fetchGames(ticket,true)
+  if(prev===gameCursor)return
+ }
 }
 function paintGames(){
  if(mode!=='categories')return
@@ -170,7 +180,7 @@ function openGames(restore=false){
   timeout=setTimeout(()=>{if(ticket===viewId)fetchGames(ticket)},320)
  }
  $('#reloadGrid').onclick=()=>fetchGames(ticket)
- $('#nextResults').onclick=()=>fetchGames(ticket,true)
+ $('#nextResults').onclick=async()=>{await fetchGames(ticket,true);if(topic)fillTopic()}
  if(restore&&games.length){
   if(backState){
    options(games.flatMap(x=>labels(x.name)))

@@ -28,7 +28,7 @@ async function controlWindow(op){
 }
 whole.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Use F11 for fullscreen.')}}
 document.addEventListener('fullscreenchange',updateFull)
-$('#minWindow').onclick=()=>controlWindow('minimize')
+$('#minWindow').onclick=e=>{if(e.isTrusted&&!document.hidden&&document.hasFocus())controlWindow('minimize')}
 sizeButton.onclick=()=>controlWindow('toggle')
 $('#closeWindow').onclick=()=>controlWindow('close')
 let windowUpdate
@@ -55,6 +55,22 @@ if(window.chrome?.webview){
 }
 window.popRelay=n=>{
  if(!window.chrome?.webview)return toast('Launch Relay Desktop to float a player.')
- window.chrome.webview.postMessage('float:'+n.toLowerCase())
+ toast('Click-through on · Hold Ctrl to move, resize or close')
+ const seconds=n.startsWith('yt:')&&!pref.ytDetails?.[n]?.live?Math.floor(rooms.get(n)?.player?.getCurrentTime?.()||0):0
+ const r=rooms.get(n);window.chrome.webview.postMessage('float:'+n+'|'+seconds+'|'+(muted||r.silent?0:Math.round(r.volume*100)))
 }
 window.relayPipAll=play=>window.chrome?.webview?.postMessage(play?'float-play':'float-stop')
+
+window.floatingTiles=new Set()
+window.chrome?.webview?.addEventListener('message',e=>{
+ const m=e.data
+ if(!m?.floating)return
+ const n=m.floating,r=rooms.get(n)
+ if(m.open)floatingTiles.add(n)
+ else floatingTiles.delete(n)
+ if(!r)return
+ if(!m.open&&n.startsWith('yt:')&&!pref.ytDetails?.[n]?.live)r.floatTime=m.seconds
+ if(!m.open&&!paused)priority=n
+ layout()
+})
+

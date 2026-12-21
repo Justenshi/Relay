@@ -16,6 +16,7 @@ shade.hidden=true;shade.onclick=close
 function place(){
  if(!active)return
  const b=(tools[active]||tools.inventory).getBoundingClientRect()
+ shade.style.top=Math.max(head.getBoundingClientRect().bottom,b.bottom+4)+'px'
  tray.style.top=b.bottom+12+'px'
  tray.style.right=Math.max(10,Math.min(innerWidth-tray.offsetWidth-10,innerWidth-b.right-16))+'px'
  tray.style.maxHeight=Math.max(160,innerHeight-b.bottom-26)+'px'
@@ -49,6 +50,10 @@ for(const [id,title,icon] of [['inventory','My Drops','inbox'],['notifications',
  b.id='hub-'+id;b.setAttribute('aria-expanded','false');$('#settings').before(b)
 }
 window.addEventListener('resize',place)
+document.addEventListener('pointerdown',e=>{
+ if(active&&!tray.contains(e.target)&&!e.target.closest('[id^="hub-"],.drawerShade'))close()
+},true)
+window.closeCompactDrawer=close
 document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}},true)
 document.addEventListener('pointerdown',e=>{if(active&&!tray.contains(e.target)&&!Object.values(tools).some(b=>b.contains(e.target)))close()},true)
 document.addEventListener('click',e=>{
@@ -68,6 +73,7 @@ bridge?.addEventListener('message',e=>{
   const b=el('button','mint');b.textContent='Sign in';b.onclick=()=>{close();bridge.postMessage('session:login')}
   tray.querySelector('.drawerList').append(b);return
  }
+ window.drawerRead?.(active,m)
  if(!m.rows?.length)return empty(m.status==='empty'?'Nothing to show yet.':'Couldn’t load this list. Try Refresh or view details in Relay.')
  const list=tray.querySelector('.drawerList');list.replaceChildren()
  for(const [i,item] of m.rows.entries()){

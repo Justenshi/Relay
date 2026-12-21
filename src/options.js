@@ -17,13 +17,16 @@ Playback:[
 ['wheel','Scroll to adjust volume','Use the mouse wheel over a speaker button.'],
 ['follow','Chat follows focus','Switch the open chat when you focus a stream.']],
 Appearance:[
+['liveTint','Live frosted stream controls','Tint and blur the moving video behind each control bar.'],
 ['hideBars','Auto-hide stream controls','Hover at the lower edge of a stream to reveal its controls.'],
+['ambient','Ambient glow','Soft light around the audible video or focused player.'],
 ['depth','Raised glass buttons','Switch off for flat controls and a simpler search bar.'],
+['skin','Color theme','Change the wallpaper, glass and accents.',{0:'Chrome',1:'Black cherry',2:'Polar night',3:'Jade mist',4:'Afterglow',5:'Twitch',6:'YouTube',7:'TikTok',8:'Auto · platform',9:'Compact Glass'}],
 ['art','Glass theme','Show the Relay wallpaper and translucent panels.'],
 ['glass','Frosted controls','Tint each control bar with the channel preview.'],
 ['wordmark','Relay lettering','Adjust the opacity on the empty room background.',{0:'Hidden',30:'30%',65:'65%',85:'85%',100:'100%'}],
 ['reduce','Reduce motion','Skip panel slides and entrance animations.'],
-['edge','Right-edge handle','Reveal a handle on hover to reopen the last sidebar.'],
+['edge','Sidebar edge handle','Reveal a handle on hover to reopen the last sidebar.'],
 ['shortcuts','Keyboard shortcuts','Use / for search, M for mute and Esc to exit focus.'],
 ['cols','Grid columns','Auto fits the layout to the number of streams.',{0:'Auto',1:'One',2:'Two',3:'Three',4:'Four'}]],
 Rewards:[
@@ -37,17 +40,18 @@ groups.Updates=[
 ['autoFetch','Download automatically','Download verified updates in the background.'],
 ['onExit','Install when closing','Install a downloaded update on normal exit without reopening Relay.'],
 ['betaBuild','Include beta releases','Try newer preview builds. Returning to stable never downgrades Relay.']]
-const defaults={autoCheck:true,autoFetch:false,onExit:false,betaBuild:false,hideBars:true,background:false,liveAlerts:false,presets:[],cap:0,quality:0,sleep:false,meter:true,interval:2,restore:true,startPaused:false,volume:60,art:true,depth:true,wordmark:65,solo:false,wheel:true,follow:true,glass:true,edge:true,shortcuts:true,automatic:true,alerts:true,paid:true}
+const defaults={liveTint:true,skin:9,autoCheck:false,autoFetch:false,onExit:false,betaBuild:false,hideBars:true,background:false,liveAlerts:false,presets:[],cap:0,quality:0,sleep:false,meter:true,interval:2,restore:true,startPaused:false,volume:60,art:true,depth:true,wordmark:65,solo:false,wheel:true,follow:true,glass:true,edge:true,shortcuts:true,automatic:true,alerts:true,paid:true}
 defaults.followAlerts=true;defaults.dropAlerts=true
 for(let [k,v] of Object.entries(defaults))pref[k]??=v
 if(!pref.continuousV1)Object.assign(pref,{continuousV1:true,eco:false,cap:0,sleep:false})
+if(!pref.compactV7){if(pref.skin===0)pref.skin=9;pref.compactV7=true;localStorage.relay=JSON.stringify(pref)}
 if(!pref.efficiencyV2){pref.eco=true;pref.efficiencyV2=true;localStorage.relay=JSON.stringify(pref)}
 paused=pref.startPaused
 let priority='', permitted=null
 function allocate(){
 let limit=pref.cap
 if(!limit){permitted=null;return}
-let eligible=[...rooms.values()]
+let eligible=[...rooms.values()].filter(r=>!window.floatingTiles?.has(r.n))
 let score=r=>r.n===focus?5:r.n===priority?4:(!r.silent?2:0)+(r.player?1:0)
 permitted=new Set(eligible.sort((a,b)=>score(b)-score(a)).slice(0,limit))
 }
@@ -59,7 +63,7 @@ function updateQuality(){
  for(let r of rooms.values())if(r.ready&&!!r.lowered!==backgroundStream(r))prefer(r)
 }
 document.addEventListener('fullscreenchange',updateQuality)
-function prefer(r){
+function prefer(r){if(/^(yt|tt):/.test(r.n))return;
 if(!r.ready)return
 let p=r.player,options=p.getQualities()||[]
 let lower=backgroundStream(r)
@@ -68,12 +72,13 @@ let original=r.lowered&&!lower?r.restoreQuality:null
 r.lowered=lower
 if(original&&original!=='auto'&&options.some(x=>x.group===original)){p.setQuality(original);return}
 let quality=lower?Math.min(pref.quality||360,360):pref.quality
-if(!quality){p.setQuality('auto');return}
+if(!quality){p.setQuality?.('auto');return}
 let list=options.map(x=>x.group).filter(n=>/^\d+p/.test(n)).sort((a,b)=>parseInt(a)-parseInt(b))
 let target=list.filter(n=>parseInt(n)<=quality).pop()||list[0]
 if(target)p.setQuality(target)
 }
 function configure(page='Performance'){
+
 modal('Settings · Relay __RELAY_VERSION__','<div class="tabs choices">'+Object.keys(groups).map(k=>'<button data-group="'+k+'" class="'+(k===page?'chosen':'')+'">'+k+'</button>').join('')+'</div><div id=options></div><div class=row id=actions></div>')
 dialog.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>configure(b.dataset.group))
 for(let [key,title,note,list] of groups[page]){
@@ -102,6 +107,7 @@ if(page==='Rewards'){area.innerHTML='<button id=reset class=box>Restore hidden r
 $('#reset').onclick=()=>{pref.hidden=[];save();render();dialog.close()}}
 if(page==='Playback'){
  area.innerHTML='<button class=box id=testAlert>Test notification</button>'+link('https://betterttv.com/','BetterTTV for Twitch')
+ const audio=el('button','box');audio.textContent='Audio mixer';audio.onclick=()=>{dialog.close();window.openRelayMixer()};area.prepend(audio)
  $('#testAlert').onclick=()=>{
    bridge?.postMessage('test-alert')
    $('#testAlert').textContent=bridge?'Check Windows notifications':'Desktop only'

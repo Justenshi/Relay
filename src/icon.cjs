@@ -1,7 +1,7 @@
 const fs=require('fs'),{Resvg}=require('@resvg/resvg-js')
 const source=fs.readFileSync('icon.svg','utf8')
 function draw(size){
-let s=size<33?source.replace(/<g id="detail">[\s\S]*?<\/g>/g,'').replace('id="mark"','id="mark" transform="translate(-67 -63) scale(1.125)"'):source
+let s=source
 return new Resvg(s,{fitTo:{mode:'width',value:size}}).render().asPng()
 }
 const sizes=[16,20,24,32,40,48,64,96,128,256],header=Buffer.alloc(6+16*sizes.length)
@@ -19,5 +19,6 @@ fs.writeFileSync('Relay.ico',Buffer.concat([header,...blocks]))
 fs.writeFileSync('icon.png',draw(1024))
 fs.writeFileSync('small.png',draw(32))
 fs.writeFileSync('medium.png',draw(256))
+
 
 

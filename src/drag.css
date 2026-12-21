@@ -18,3 +18,11 @@
 .streamGhost small{margin-left:auto;color:#d0d0d0;font-weight:500;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums}
 .streamGhost.out{opacity:.42}
 .reduce #wall.sorting article,.reduce .streamGhost{transition:none}
+.dropGuide{
+ position:fixed;pointer-events:none;z-index:90;border:2px solid #9af4d9;
+ border-radius:16px;background:linear-gradient(145deg,#8fffd327,#97ffe60a);
+ box-shadow:inset 0 0 24px #92ffdc22
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) .dropGuide{transition:left .14s cubic-bezier(.2,.8,.2,1)}
+}

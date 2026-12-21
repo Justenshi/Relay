@@ -30,6 +30,7 @@ async function syncFollowNames(){
 setInterval(()=>{if(account&&!document.hidden&&rooms.size)syncFollowNames()},300000)
 function markFollowed(){
  for(let [n,r] of rooms){
+ if(n.includes(':'))continue
  let name=r.card.querySelector('.bar strong')
  if(!name)continue
  let known=account?followingSet.has(n):localFollows().includes(n)

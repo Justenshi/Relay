@@ -9,8 +9,8 @@ using System.Diagnostics;
 using System.Threading;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
-[assembly: AssemblyVersion("1.3.1.0")]
-[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 [assembly: AssemblyProduct("Relay")]
 class Relay {
  static string host, page;
@@ -64,7 +64,7 @@ class Relay {
  try{
  AppDomain.CurrentDomain.AssemblyResolve+=delegate(object o,ResolveEventArgs e){
  string name=new AssemblyName(e.Name).Name;
- return name=="Microsoft.Web.WebView2.Core"||name=="Microsoft.Web.WebView2.WinForms"?Assembly.Load(Resource(name+".dll")):null;
+ return name=="NAudio.Core"||name=="NAudio.Wasapi"||name=="Microsoft.Web.WebView2.Core"||name=="Microsoft.Web.WebView2.WinForms"?Assembly.Load(Resource(name+".dll")):null;
  };
  try{SetProcessDpiAwarenessContext(new IntPtr(-4));}catch(EntryPointNotFoundException){}
  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
@@ -101,3 +101,4 @@ class Relay {
 #endif
  }}
 }
+

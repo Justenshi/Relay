@@ -149,13 +149,33 @@ const $=s=>document.querySelector(s), I=n=>'<svg aria-hidden="true"><use href="#
 document.querySelectorAll('[data-i]').forEach(x=>x.outerHTML=I(x.dataset.i))
 const link=(url,t)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(t)+I('arrow-up-right')+'</a>'
 const tw='https://www.twitch.tv/',wall=$('#wall'),q=$('#q'),dialog=$('dialog'),aside=$('aside')
-let pref=JSON.parse(localStorage.relay||'{}'),rooms=new Map(),focus='',muted=false,paused=false,timer,tab='free',data={free:[],drops:[],subs:[]}
+function readRoom(){
+ for(const key of ['relay','relayBackup'])try{
+  const v=JSON.parse(localStorage.getItem(key))
+  if(v&&typeof v==='object'&&!Array.isArray(v)&&(!v.channels||Array.isArray(v.channels)))return v
+ }catch{}
+ return {}
+}
+let pref=readRoom(),rooms=new Map(),focus='',muted=false,paused=false,timer,tab='free',data={free:[],drops:[],subs:[]}
 pref.eco??=true;pref.cols??=0;pref.stars??=[];pref.reduce??=matchMedia('(prefers-reduced-motion)').matches
-function save(){pref.channels=[...rooms.keys()];localStorage.relay=JSON.stringify(pref)}
+function save(){
+ pref.channels=[...rooms.keys()]
+ pref.levels=Object.fromEntries([...rooms].map(([n,r])=>[n,r.volume]))
+ const text=JSON.stringify(pref)
+ localStorage.relay=text
+ try{localStorage.relayBackup=text}catch{}
+}
 function toast(t){clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',3500)}
 function modal(t,content){dialog.innerHTML='<div class=row><h2 class=fill>'+esc(t)+'</h2><button class=square title="Close">'+I('x')+'</button></div>'+content;dialog.querySelector('button').onclick=()=>dialog.close();dialog.showModal()}
 function button(root,title,icon,fn){let b=el('button','square');b.title=title;b.setAttribute('aria-label',title);b.innerHTML=I(icon);b.onclick=fn;root.append(b);return b}
-function parse(s){let n=s.trim().replace(/^(?:https?:\/\/)?(?:(?:www|m)\.)?twitch\.tv\/([\w]+)\/?(?:[?#].*)?$/i,'$1').replace(/^@/,'').toLowerCase();return /^[a-z0-9_]{1,25}$/.test(n)&&!['directory','videos','drops','login','settings','search','downloads','subscriptions','clips'].includes(n)?n:''}
+function ytKey(s){
+ s=String(s||'').trim()
+ if(/^yt:[a-zA-Z0-9_-]{11}$/.test(s))return s
+ try{let u=new URL(/^https?:/i.test(s)?s:'https://'+s),host=u.hostname.replace(/^(www|m|music)\./,'')
+ let id=host==='youtu.be'?u.pathname.slice(1):['youtube.com','youtube-nocookie.com'].includes(host)?(u.pathname==='/watch'?u.searchParams.get('v'):/^\/(?:embed|live)\/([^/]+)/.exec(u.pathname)?.[1]):''
+ return id&&/^[a-zA-Z0-9_-]{11}$/.test(id)?'yt:'+id:''}catch{return ''}
+}
+function parse(s){if(typeof s==='string'&&/^tt:[a-zA-Z0-9._]{1,32}$/.test(s))return s;if(typeof s!=='string')return '';if(ytKey(s))return ytKey(s);let n=s.trim().replace(/^(?:https?:\/\/)?(?:(?:www|m)\.)?twitch\.tv\/([\w]+)\/?(?:[?#].*)?$/i,'$1').replace(/^@/,'').toLowerCase();return /^[a-z0-9_]{1,25}$/.test(n)&&!['directory','videos','drops','login','settings','search','downloads','subscriptions','clips'].includes(n)?n:''}
 function submit(n){if(window.backToRoom)window.backToRoom();if(!n)return toast('Enter a Twitch channel name or channel URL.');q.value='';clearMatches();q.blur();focus='';priority=n;paused=false;add(n);layout();rooms.get(n).card.scrollIntoView({block:'nearest'});save()}
 $('form').onsubmit=e=>{e.preventDefault();chooseResult()}
 </script>

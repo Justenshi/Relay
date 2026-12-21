@@ -15,12 +15,12 @@ for(const [target,knob,name] of [[aside,$('#hide'),'rewards'],[chat,$('#minChat'
  }
  knob.onpointermove=e=>{
   if(start===null||pref.reduce)return
-  let dx=e.clientX-start
+  let left=document.body.classList.contains('sidebarLeft'),dx=(e.clientX-start)*(left?-1:1)
   if(!swiped&&dx<6)return
   swiped=true;progress=Math.min(1,Math.max(0,dx/target.offsetWidth))
   target.style.opacity=1-progress
-  if(innerWidth>900)target.style.marginRight=-progress*target.offsetWidth+'px'
-  else target.style.transform='translateX('+progress*100+'%)'
+  if(innerWidth>900)target.style[left?'marginLeft':'marginRight']=-progress*target.offsetWidth+'px'
+  else target.style.transform='translateX('+(progress*100*(left?-1:1))+'%)'
  }
  knob.onpointerup=knob.onpointercancel=knob.onlostpointercapture=async e=>{
   if(start===null)return
@@ -28,9 +28,10 @@ for(const [target,knob,name] of [[aside,$('#hide'),'rewards'],[chat,$('#minChat'
   if(!swiped)return
   moving=true
   let close=e.type==='pointerup'&&progress>.18
-  target.style.opacity=target.style.marginRight=target.style.transform=''
+  target.style.opacity=target.style.marginRight=target.style.marginLeft=target.style.transform=''
   await slide(target,!close,1-progress)
   target.hidden=close;if(target!==aside)lastPanel=name;moving=false;chatUpdate();edgeState()
   setTimeout(()=>swiped=false,0)
  }
 }
+

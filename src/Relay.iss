@@ -27,6 +27,9 @@ CloseApplications=no
 Compression=lzma2
 SolidCompression=yes
 [Files]
+Source: "NAudio.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "Patch.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Relay.ico"; DestDir: "{app}"; DestName: "Relay-160.ico"; Flags: ignoreversion
 Source: "..\outputs\Relay.exe"; DestDir: "{app}"
 Source: "README.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "Lucide.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
@@ -39,8 +42,8 @@ Source: "Resvg.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"
 [Icons]
-Name: "{autoprograms}\Relay"; Filename: "{app}\Relay.exe"
-Name: "{autodesktop}\Relay"; Filename: "{app}\Relay.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Relay"; Filename: "{app}\Relay.exe"; IconFilename: "{app}\Relay-160.ico"
+Name: "{autodesktop}\Relay"; Filename: "{app}\Relay.exe"; IconFilename: "{app}\Relay-160.ico"; Tasks: desktopicon
 [Run]
 Filename: "{app}\Relay.exe"; Flags: nowait skipifnotsilent; Check: RelaunchRelay
 Filename: "{app}\Relay.exe"; Description: "Launch Relay"; Flags: postinstall nowait skipifsilent

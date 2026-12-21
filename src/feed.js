@@ -19,13 +19,13 @@ data[type]=list;errors[type]=false
 }
 function remaining(end){let m=Math.ceil((end-Date.now())/60000);return m>=1440?Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h':m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m'}
 function render(){$('#subs').hidden=!pref.paid;
-let scroll=items.scrollTop;items.replaceChildren()
+window.updateRewardState?.();let scroll=items.scrollTop;items.replaceChildren()
 for(let k of ['free','drops','subs','faves'])$('#'+k).classList.toggle('chosen',tab===k)
 let all=tab==='faves'?[...data.free,...data.drops,...data.subs].filter(d=>(pref.paid||d.type!=='subs')&&pref.stars.includes(d.path)):data[tab]
 let src=$('#source');src.href=tab==='subs'?bases.subs+'/badges/active/':tab==='free'?bases.free+'/badges/free/':tab==='drops'?bases.drops:tw+'drops/campaigns'
 src.innerHTML=(tab==='subs'||tab==='free'?'badges.news':tab==='drops'?'twitchdrops.app':'Twitch campaigns')+I('arrow-up-right')
 if(errors[tab])items.innerHTML='<p>Refresh failed. Check the source below for updates.</p>'
-for(let d of all.filter(d=>d.end>Date.now()&&!pref.hidden.includes(d.path)&&(d.name+' '+d.prizes).toLowerCase().includes(filter.value.toLowerCase())).sort((a,b)=>a.end-b.end)){
+for(let d of all.filter(d=>d.end>Date.now()&&!window.rewardHidden?.(d)&&(d.name+' '+d.prizes).toLowerCase().includes(filter.value.toLowerCase())).sort((a,b)=>a.end-b.end)){
 let row=el('div','reward row'),b=el('button','fill')
 b.innerHTML='<img loading=lazy alt="" src="'+esc(d.img)+'"><span>'+esc(d.name)+'<small>'+esc(d.req)+' · <span style="color:'+(d.end-Date.now()<86400000?'#ffc38b':'#d6d6d6')+'">'+remaining(d.end)+' left</span></small></span>'
 b.onclick=()=>window.openReward(d);row.append(b)
@@ -36,7 +36,7 @@ items.scrollTop=scroll
 }
 async function details(d){
 modal(d.name,'<p>'+(d.type==='subs'?'Paid offer · ':'')+esc(d.req)+' · Ends '+new Date(d.end).toLocaleString()+'</p><div id=more>Checking eligible streams…</div><p id=prizes>'+esc(d.prizes)+'</p>'+link(d.url,'Campaign details')+link(tw+'drops/campaigns','Verify eligibility on Twitch')+'<button id=dismiss class=box>Hide · claimed or ineligible</button>')
-$('#dismiss').onclick=()=>{pref.hidden.push(d.path);save();dialog.close();render()}
+$('#dismiss').onclick=()=>{window.hideReward(d);save();dialog.close();render()}
 let more=$('#more')
 try{let html=await get(d.path),tmp=el('template');tmp.innerHTML=html
 tmp.content.querySelectorAll('.drop-expired,.campaign-expired,.expired,.upcoming,.drop-upcoming').forEach(e=>e.remove());let category=tmp.content.querySelector('a[href^="https://www.twitch.tv/directory/category/"]')?.getAttribute('href')
@@ -58,12 +58,12 @@ await Promise.all(['free','drops','subs'].map(async k=>{if(k==='subs'&&!pref.pai
 busy=false;render()
 if(!errors.drops&&data.drops.length){
  const ids=data.drops.map(d=>d.path)
- if(pref.dropAlerts&&pref.seenDrops&&ids.some(id=>!pref.seenDrops.includes(id)&&!pref.hidden.includes(id))){
+ if(pref.dropAlerts&&pref.seenDrops&&ids.some(id=>!pref.seenDrops.includes(id)&&!window.rewardHidden?.(data.drops.find(d=>d.path===id)))){
   toast('New Drops campaigns · Check Rewards');window.chrome?.webview?.postMessage('new-drops')
  }
  pref.seenDrops=ids;save()
 }
-if(!errors.free){let ids=data.free.map(d=>d.path),fresh=data.free.filter(d=>!pref.seen?.includes(d.path)&&!pref.hidden.includes(d.path))
+if(!errors.free){let ids=data.free.map(d=>d.path),fresh=data.free.filter(d=>!pref.seen?.includes(d.path)&&!window.rewardHidden?.(d))
 if(pref.alerts&&pref.seen&&fresh.length){toast('New watch badge · '+fresh[0].name);window.chrome?.webview?.postMessage('new-badge')}
 pref.seen=ids;save()}
 }

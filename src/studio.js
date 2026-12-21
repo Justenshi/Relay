@@ -27,6 +27,26 @@ function restore(item){
 }
 function presets(){
  modal('Room presets','<p>Save channels, their order and your custom layout. Opening a preset replaces the current room.</p><form id=saveRoom class=row><label class="field fill"><input aria-label="Room name" maxlength=36 required placeholder="Room name"></label><button class=mint>Save room</button></form><div id=roomList></div>')
+ const share=el('button','box');share.id='shareLineup';share.textContent='Share or import a lineup'
+ $('#roomList').before(share)
+ share.onclick=()=>{
+  modal('Relay Together · Share a lineup','<p>Copy your channel names and video IDs to send to a friend, or paste a lineup below. Playback stays independent.</p><textarea id=lineup aria-label="Room lineup" maxlength=4096 rows=5></textarea><p id=lineupStatus></p><div class=row><button id=copyList>Copy my lineup</button><button class=mint id=joinList>Add to room</button></div>')
+  const field=$('#lineup'),status=$('#lineupStatus'),join=$('#joinList'),copy=$('#copyList')
+  const mine=[...rooms.keys()].join('\n')
+  copy.disabled=!mine
+  field.value=mine
+  let pending=[]
+  field.oninput=()=>{
+   const ids=[...new Set(field.value.trim().split(/\s+/).filter(Boolean))]
+   const valid=ids.length>0&&ids.length<=40&&ids.every(n=>parse(n)===n&&/^(?:[a-z0-9_]{1,25}|yt:[A-Za-z0-9_-]{11}|tt:[A-Za-z0-9_.]{1,32})$/.test(n))
+   pending=valid?ids.filter(n=>!rooms.has(n)):[]
+   join.disabled=!pending.length
+   status.textContent=valid?(pending.length?pending.length+' new players. Your current streams stay open.':'All players are already in this room.'):'Paste up to 40 Relay channel names or video IDs.'
+  }
+  field.oninput()
+  copy.onclick=async()=>{field.value=mine;field.oninput();field.select();try{await navigator.clipboard.writeText(mine);status.textContent='Lineup copied.'}catch{status.textContent='Press Ctrl+C to copy the selected lineup.'}}
+  join.onclick=()=>{field.oninput();if(!pending.length)return;dialog.close();window.backToRoom();focus='';for(const n of pending)add(n);layout();save()}
+ }
  let form=$('#saveRoom'),input=form.querySelector('input')
  form.querySelector('button').disabled=!rooms.size
  if(!rooms.size)input.placeholder='Add streams before saving'
@@ -77,7 +97,7 @@ window.chrome?.webview?.addEventListener('message',e=>{
 function changeTile(e,n,handle,sizing){
  if(e.button||!e.isPrimary||focus||document.fullscreenElement)return
  const initial=snapshotTiles(),box=initial[n],scroll=wall.scrollTop,card=rooms.get(n).card
- if(!e.native)handle.setPointerCapture(e.pointerId)
+ if(!e.native)handle.setPointerCapture(e.pointerId);wall.classList.add('manipulating')
  let current,last,frame,preview
  const origin=wall.getBoundingClientRect()
  function outline(){
@@ -162,13 +182,41 @@ function setup(){
    const ghost=el('div','streamGhost'),caption=el('div','row'),position=el('small')
    ghost.setAttribute('aria-hidden','true')
    ghost.style.setProperty('--shot',r.card.querySelector('.bar').style.getPropertyValue('--scene'))
-   caption.append(r.card.querySelector('.avatar').cloneNode(true),n,position)
+   caption.append(r.card.querySelector('.avatar').cloneNode(true),n.startsWith('yt:')?ytTitle(n):n,position)
    ghost.append(caption)
-   let points,scroll,auto,x,y,index=-1,order
+   let points,scroll,auto,x,y,index=-1,order,snap=null
+   const grid=wall.dropGrid,first=cards.length-grid.offsets.length
+   const guide=el('div','dropGuide')
+   guide.setAttribute('aria-hidden','true')
+   function snapRow(rowY,b){
+    const count=grid.offsets.length
+    if(!count||rowY<points[first].top-8)return null
+    const width=points[0].width,step=(width+16)/2
+    const small=points[first],left=points[0].left+(width-small.width)/2
+    const end=2*(grid.cols-1)
+    const pick=Math.max(0,Math.min(end,Math.round((x-left-small.width/2)/step)))
+    // Keep siblings in place where possible. Push only those that would overlap.
+    let best
+    for(let i=0;i<count;i++){
+     if(pick<i*2||pick>end-(count-1-i)*2)continue
+     const slots=grid.offsets.slice()
+     slots.splice(from>=first?from-first:0,1)
+     slots.splice(i,0,pick)
+     for(let j=i-1;j>=0;j--)slots[j]=Math.min(slots[j],slots[j+1]-2)
+     for(let j=i+1;j<count;j++)slots[j]=Math.max(slots[j],slots[j-1]+2)
+     const cost=slots.reduce((sum,v,j)=>sum+Math.abs(v-grid.offsets[j]),0)+Math.abs(first+i-from)*.01
+     if(!best||cost<best.cost)best={cost,slots,target:first+i}
+    }
+    const top=small.top+scroll-wall.scrollTop
+    const at=v=>left+v*step
+    Object.assign(guide.style,{left:at(pick)+'px',top:top+'px',width:small.width+'px',height:small.height+'px',clipPath:'inset('+Math.max(0,b.top-top)+'px 0 '+Math.max(0,top+small.height-b.bottom)+'px 0 round 16px)'})
+    guide.hidden=false
+    return {...best,pick,at,end}
+   }
    if(!e.native)name.setPointerCapture(e.pointerId)
    const preview=()=>{
     const b=wall.getBoundingClientRect()
-    if(x<b.left||x>b.right||y<b.top||y>b.bottom){ghost.classList.add('out');return}
+    if(x<b.left||x>b.right||y<b.top||y>b.bottom){ghost.classList.add('out');guide.hidden=true;return}
     ghost.classList.remove('out')
     // Hit-test fixed slots, never shifting card positions, to avoid oscillation.
     let nearest=Infinity,target=from
@@ -177,14 +225,20 @@ function setup(){
      let d=Math.hypot(Math.max(0,rect.left-x,x-rect.right),Math.max(0,rect.top-rowY,rowY-rect.bottom))
      if(d<nearest){nearest=d;target=i}
     })
-    if(index===target)return
+    const next=snapRow(rowY,b)
+    if(next)target=next.target
+    else guide.hidden=true
+    if(index===target&&next?.pick===snap?.pick)return
+    snap=next
     index=target
     position.textContent=(index+1)+' / '+cards.length
+    if(snap)position.textContent=snap.pick===0?'Left':snap.pick===snap.end?'Right':snap.pick===snap.end/2?'Center':'Snap'
     order=cards.slice()
     order.splice(from,1);order.splice(index,0,r.card)
     order.forEach((card,i)=>{
      const a=points[cards.indexOf(card)],z=points[i]
-     card.style.transform='translate('+(z.x-a.x)+'px,'+(z.y-a.y)+'px) scale('+z.width/a.width+','+z.height/a.height+')'
+     const dest=snap&&i>=first?snap.at(snap.slots[i-first]):z.x
+     card.style.transform='translate('+(dest-a.x)+'px,'+(z.y-a.y)+'px) scale('+z.width/a.width+','+z.height/a.height+')'
     })
    }
    function tick(){
@@ -201,7 +255,7 @@ function setup(){
      if(Math.hypot(x-e.clientX,y-e.clientY)<5)return
      points=cards.map(c=>c.getBoundingClientRect())
      scroll=wall.scrollTop
-     document.body.append(ghost)
+     guide.hidden=true;document.body.append(guide,ghost)
      wall.classList.add('sorting')
      r.card.classList.add('dragSource')
      tick()
@@ -221,10 +275,11 @@ function setup(){
     if(!e.native&&name.hasPointerCapture(e.pointerId))name.releasePointerCapture(e.pointerId)
     if(!points)return
     cancelAnimationFrame(auto)
-    const commit=ev.type==='pointerup'&&order&&!ghost.classList.contains('out')&&index!==from
+    const commit=ev.type==='pointerup'&&order&&!ghost.classList.contains('out')&&(index!==from||snap)
     const start=cards.map(c=>c.getBoundingClientRect())
-    ghost.remove();wall.classList.remove('sorting');r.card.classList.remove('dragSource')
+    guide.remove();ghost.remove();wall.classList.remove('sorting');r.card.classList.remove('dragSource')
     for(let card of cards)card.style.transform=''
+    if(commit&&snap)(pref.rowSlots??={})[grid.key]=snap.slots
     if(commit)arrange(order.map(c=>c.dataset.n))
     if(pref.reduce)return
     // Finish a rapid drop or roll back an interrupted drag from its actual position.
@@ -282,13 +337,14 @@ function announce(x){
 }
 async function check(){
  const batch=generation
- if(pref.followAlerts&&account){
+ if(account&&(pref.followAlerts||window.hasAutoLive())){
   try{
    const live=await window.relayFollows()
    if(batch!==generation)return
-   if(previousFollows){
+   window.applyAutoLive(live)
+   if(pref.followAlerts&&previousFollows){
     for(const x of live)if(!previousFollows.has(x.n))announce(x)
-   }else if(live.length)toast('Live now · '+live.length+' in Following')
+   }else if(pref.followAlerts&&live.length)toast('Live now · '+live.length+' in Following')
    previousFollows=new Set(live.map(x=>x.n))
   }catch{/* Keep the last successful snapshot during a network failure. */}
  }
@@ -307,13 +363,17 @@ async function check(){
  if(batch===generation)timeout=setTimeout(check,120000)
 }
 window.favoriteChanged=n=>{if(pref.liveAlerts){known.delete(n);clearTimeout(timeout);generation++;timeout=setTimeout(check,800)}}
+window.rescheduleAutoLive=()=>{
+ clearTimeout(timeout);generation++
+ if(pref.liveAlerts||(pref.followAlerts&&account)||window.hasAutoLive())timeout=setTimeout(check,120000)
+}
 window.restartAlerts=()=>{
  clearTimeout(timeout);generation++;known.clear();previousFollows=null
- if(pref.liveAlerts||(pref.followAlerts&&account))check()
+ if(pref.liveAlerts||(pref.followAlerts&&account)||window.hasAutoLive())check()
  else bridge?.postMessage('alerts-off')
 }
 window.addEventListener('relayidentity',()=>{alerted.clear();window.restartAlerts()})
-if(pref.liveAlerts||(pref.followAlerts&&account))check()
+if(pref.liveAlerts||(pref.followAlerts&&account)||window.hasAutoLive())check()
 })()
 
 

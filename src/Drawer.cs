@@ -62,7 +62,11 @@ sealed partial class NativeWindow {
     string json=await c.ExecuteScriptAsync(script);
     if(v!=reader)return;
     if(json!="null"&&json==previous&&json.Length<500000){
-     web.CoreWebView2.PostWebMessageAsJson("{\"drawer\":"+id+","+json.Substring(1));return;
+     await c.ExecuteScriptAsync("document.querySelector('[data-a-target=user-menu-toggle]')?.click()");
+     await Task.Delay(350);if(v!=reader)return;
+     var who=await c.ExecuteScriptAsync("document.querySelector('[data-a-target=user-display-name],[data-a-target=user-menu-display-name]')?.innerText.trim()||document.querySelector('[data-a-target=user-menu-item-channel]')?.getAttribute('href')?.split('/')[1]||''");
+     await c.ExecuteScriptAsync("document.querySelector('[data-a-target=user-menu-toggle]')?.click()");
+     if(v==reader&&!IsDisposed)web.CoreWebView2.PostWebMessageAsJson("{\"drawer\":"+id+",\"viewer\":"+who+","+json.Substring(1));return;
     }
     previous=json;
    }

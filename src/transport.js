@@ -6,7 +6,7 @@ const play=button(box,'Play all','play',()=>playAll.click())
 const hold=button(box,'Pause all without unloading players','pause',()=>{
  for(const r of rooms.values()){
   r.startId=(r.startId||0)+1; if(r.ready)r.player.pause()
-  else if(r.player){
+  else if(r.player&&/^(yt|tt):/.test(r.n))r.player.pause();else if(r.player){
    const p=r.player
    p.addEventListener(Twitch.Player.READY,()=>{if(p===r.player&&box.classList.contains('holding'))p.pause()})
   }

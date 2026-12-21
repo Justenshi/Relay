@@ -18,14 +18,16 @@ partial class RelaySurface : Form {
  protected override CreateParams CreateParams {
   get{
    var cp=base.CreateParams;
-   cp.Style|=0xb0000;
+   if(!VideoOnly)cp.Style|=0xb0000;
    return cp;
   }
  }
  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr wnd,int attr);
  [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr wnd,int attr,int value);
+ [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
  protected override void OnHandleCreated(EventArgs e){
   base.OnHandleCreated(e);
+  if(VideoOnly){int none=-2;DwmSetWindowAttribute(Handle,34,ref none,4);return;}
   SetWindowLong(Handle,-16,(GetWindowLong(Handle,-16)&int.MaxValue)|0xcf0000);
  }
  [StructLayout(LayoutKind.Sequential)]
@@ -33,7 +35,7 @@ partial class RelaySurface : Form {
  protected override void WndProc(ref Message m){
   if(m.Msg==0x2e0){AdjustDpi(m.LParam);m.Result=IntPtr.Zero;return;}
   if(m.Msg==0x7e||m.Msg==0x232)QueueFit();
-  if(m.Msg==0x7c&&unchecked((int)m.WParam.ToInt64())==-16){ // WM_STYLECHANGING
+  if(!VideoOnly&&m.Msg==0x7c&&unchecked((int)m.WParam.ToInt64())==-16){ // WM_STYLECHANGING
    var style=Marshal.ReadInt32(m.LParam,4);
    Marshal.WriteInt32(m.LParam,4,(style&int.MaxValue)|0xcf0000);
   }
@@ -175,6 +177,14 @@ sealed partial class NativeWindow : RelaySurface {
    if(LeftPressed())Capture=true;
    return;
   }
+  if(action.StartsWith("floatSound:")){
+   var pair=action.Substring(11).Split('|');RelaySurface surface;int level;
+   if(pair.Length==2&&floats.TryGetValue(pair[0],out surface)&&int.TryParse(pair[1],out level)&&level>=0&&level<=100){
+    var core=((WebView2)surface.Controls[0]).CoreWebView2;
+    if(core!=null)core.PostWebMessageAsString("sound:"+level);
+   }
+   return;
+  }
   if(action.StartsWith("float:")){FloatChannel(action.Substring(6));return;}
   if(action=="float-play"||action=="float-stop"){FloatAll(action);return;}
   if(action.StartsWith("size:")){BeginInvoke(new Action(()=>ResizeFrom(action.Substring(5))));return;}
@@ -206,7 +216,13 @@ sealed partial class NativeWindow : RelaySurface {
  }
  async void StartWeb(){
   try{
-   string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Relay");
+   string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+#if VERIFY
+"RelayPreviewTest"
+#else
+"Relay"
+#endif
+);
 #if VERIFY
    home=Path.Combine(Environment.CurrentDirectory,"test-data");
 #endif
@@ -231,7 +247,13 @@ sealed partial class NativeWindow : RelaySurface {
     if(e.Source!=origin)return;
     try{
      string msg=e.TryGetWebMessageAsString();
+     if(msg.StartsWith("comments:")){ReadComments(msg.Substring(9));return;}
+     if(msg=="ytStatus"){await YtStatus(false);return;}
+     if(msg=="ytAccount"){OpenYtAccount();return;}
+     if(msg.StartsWith("ytSearch:")){YoutubeSearch(msg.Substring(9));return;}
      if(msg.StartsWith("update:")){UpdateCommand(msg.Substring(7));return;}
+     if(msg.StartsWith("master:")){SetMaster(msg.Substring(7));return;}
+     if(msg.StartsWith("media:")){Media(msg.Substring(6));return;}
      if(ChatCommand(msg))return;
      if(msg=="sync-following"){SyncFollowing();return;} if(!msg.StartsWith("{")){Command(msg);return;}
      string reply=await twitch.Respond(msg);
@@ -243,6 +265,7 @@ sealed partial class NativeWindow : RelaySurface {
    core.NavigationCompleted+=delegate{CheckWindow();};
 #endif
    await TrackPlayers(core,this);
+   TrackRoom(home);
    core.Navigate(origin);
   }catch(Exception e){
 #if VERIFY
@@ -286,7 +309,14 @@ sealed partial class NativeWindow : RelaySurface {
   }
  }
  async void FloatChannel(string name){
-  if(!Regex.IsMatch(name,@"^[a-z0-9_]{1,25}$"))return;
+  var parts=name.Split('|'); name=parts[0];
+  int volume=0;
+  if(parts.Length>2)int.TryParse(parts[2],out volume);
+  volume=Math.Min(100,Math.Max(0,volume));
+  int offset=0;
+  if(parts.Length>1)int.TryParse(parts[1],out offset);
+  offset=Math.Max(0,offset);
+  if(!Regex.IsMatch(name,@"^(?:[a-z0-9_]{1,25}|yt:[A-Za-z0-9_-]{11})\z"))return;
   RelaySurface f;
   if(floats.TryGetValue(name,out f)){
    if(f.WindowState==FormWindowState.Minimized)f.WindowState=FormWindowState.Normal;
@@ -294,14 +324,17 @@ sealed partial class NativeWindow : RelaySurface {
   }
   var area=Screen.FromControl(this).WorkingArea;
   int off=18+(floats.Count%5)*32;
-  f=new RelaySurface{FormBorderStyle=FormBorderStyle.None,Text=name+" | Relay",Icon=Icon,BackColor=BackColor,
-   StartPosition=FormStartPosition.Manual,MinimumSize=new Size(400,300),TopMost=true,
+  f=new RelaySurface{VideoOnly=true,MaximizeBox=false,MinimizeBox=false,FormBorderStyle=FormBorderStyle.None,Text=name+" | Relay",Icon=Icon,BackColor=BackColor,
+   StartPosition=FormStartPosition.Manual,MinimumSize=new Size(400,225),TopMost=true,
    Bounds=Within(new Rectangle(area.Right-560-off,area.Bottom-315-off,560,315),area)};
   var v=new WebView2{Dock=DockStyle.Fill,DefaultBackgroundColor=BackColor};
   f.Controls.Add(v);
   floats.Add(name,f);
-  f.FormClosed+=delegate{floats.Remove(name);};
-  f.Show(); // unowned, so minimizing the room leaves this window on screen
+  f.FormClosed+=delegate{
+   floats.Remove(name);
+   if(!Disposing&&!IsDisposed&&!web.IsDisposed)ReplyMedia(new {floating=name,open=false,seconds=offset});
+  };
+  f.Show();f.ClickThrough();ReplyMedia(new {floating=name,open=true}); // unowned, so minimizing the room leaves this window on screen
   try{
    await v.EnsureCoreWebView2Async(env);
    if(f.IsDisposed)return;
@@ -320,7 +353,12 @@ sealed partial class NativeWindow : RelaySurface {
    c.Settings.AreDefaultContextMenusEnabled=false;
    c.Settings.IsZoomControlEnabled=false;
    string url=origin+"float/"+name;
-   var data=Encoding.UTF8.GetBytes(FloatPage.Replace("%channel%",name));
+   string page=FloatPage.Replace("%channel%",name).Replace("%volume%",volume.ToString());
+   if(name.StartsWith("yt:")){
+    page=page.Substring(0,page.IndexOf("<script src='https://player.twitch.tv"))+
+     "<script>function onYouTubeIframeAPIReady(){new YT.Player('screen',{width:'100%',height:'100%',videoId:'"+name.Substring(3)+"',events:{onReady:e=>{let p=e.target;p.mute();if("+offset+">0)p.seekTo("+offset+",true);setInterval(()=>{if(!p.getVideoData?.()?.isLive)chrome.webview.postMessage('time:'+Math.floor(p.getCurrentTime()))},750);player={play:()=>p.playVideo(),pause:()=>p.pauseVideo(),setVolume:x=>p.setVolume(x*100),setMuted:x=>x?p.mute():p.unMute()};audio();if(playing)player.play()}}})}</script><script src='https://www.youtube.com/iframe_api'></script>";
+   }
+   var data=Encoding.UTF8.GetBytes(page);
    c.AddWebResourceRequestedFilter(url,CoreWebView2WebResourceContext.Document);
    c.WebResourceRequested+=(s,a)=>{
     if(a.Request.Uri==url)a.Response=env.CreateWebResourceResponse(new MemoryStream(data),200,"OK","Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store");
@@ -331,12 +369,16 @@ sealed partial class NativeWindow : RelaySurface {
     if(a.Source!=url)return;
     string m;
     try{m=a.TryGetWebMessageAsString();}catch(ArgumentException){return;}
+    int seconds;
+    if(m.StartsWith("time:")&&int.TryParse(m.Substring(5),out seconds)&&seconds>=0)offset=seconds;
     if(m=="close"){f.BeginInvoke(new Action(f.Close));return;}
     int amount;
-    if(m.StartsWith("opacity:")&&int.TryParse(m.Substring(8),out amount))f.Opacity=Math.Max(20,Math.Min(100,amount))/100d;
+    if(m.StartsWith("opacity:")&&int.TryParse(m.Substring(8),out amount))f.FloatOpacity(amount);
     if(m=="return"){WindowState=WindowState==FormWindowState.Minimized?FormWindowState.Normal:WindowState;Activate();f.BeginInvoke(new Action(f.Close));}
     if(m.StartsWith("size:"))f.BeginInvoke(new Action(()=>f.ResizeFrom(m.Substring(5))));
    };
+   f.FloatControls=held=>{if(!v.IsDisposed)c.PostWebMessageAsString(held?"ctrl-on":"ctrl-off");};
+   c.DOMContentLoaded+=(s,a)=>{if(!f.IsDisposed)f.FloatControls(ControlHeld());};
    c.Navigate(url);
   }catch(Exception){if(!f.IsDisposed)f.Close();if(!IsDisposed)web.CoreWebView2.PostWebMessageAsString("float-error");}
  }
@@ -345,15 +387,21 @@ sealed partial class NativeWindow : RelaySurface {
 *{box-sizing:border-box}body{margin:0;background:#0d0d0d;color:white;font:600 12px Segoe UI;overflow:hidden}
 nav{position:fixed;z-index:2;top:6px;right:9px;padding-top:4px}
 section{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:24px;user-select:none;background:#19191ae6;border:1px solid #fff4;backdrop-filter:blur(16px);box-shadow:0 4px 24px #0007;opacity:0;transform:translateY(-8px);transition:.18s}
-body:hover section,nav:is(:hover,:focus-within) section{opacity:1;transform:none}
+nav{pointer-events:none}body.held nav{pointer-events:auto}body.held section{opacity:1;transform:none}
 nav span{display:grid;place-items:center;cursor:move;width:21px;height:25px;-webkit-app-region:drag;app-region:drag;font-size:17px}
 button{background:none;color:#eee;border:0;border-radius:20px;cursor:pointer;height:25px;font-size:17px;width:26px}
 button:hover{background:#fff3}button:last-child:hover{background:#a43239}
 input{width:78px;accent-color:#f8f8f8;cursor:pointer;margin:0}output{min-width:31px;font-variant-numeric:tabular-nums}
-main{width:100%;height:100vh}iframe{border:0}i{position:fixed;touch-action:none;z-index:3}
+html,body,#screen,iframe#screen{width:100%!important;height:100%!important;display:block;margin:0;padding:0;border:0}#screen{position:fixed;inset:0}iframe{border:0}i{position:fixed;touch-action:none;z-index:3}
 </style>
-<nav><section><span title='Drag to move'>⠿</span><input aria-label='Window opacity' title='Window opacity' type=range min=20 max=100 value=100><output>100%</output><button title='Back to room' aria-label='Back to room' id='back'>↙</button><button title='Close (Esc)' aria-label='Close' id='close'>×</button></section></nav>
+<nav><section><span title='Hold Ctrl to interact or drag'>⠿</span><input aria-label='Window opacity' title='Window opacity' type=range min=20 max=100 value=100><output>100%</output><button title='Back to room' aria-label='Back to room' id='back'>↙</button><button title='Close (Esc)' aria-label='Close' id='close'>×</button></section></nav>
 <main id='screen'></main>
+<style>
+#tip{position:fixed;z-index:10;bottom:15%;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:11px 16px;border:1px solid #fff4;border-radius:16px;background:#111119e8;box-shadow:0 6px 26px #0006;backdrop-filter:blur(16px);color:white;font:13px/1.65 'Segoe UI',sans-serif;text-align:center;pointer-events:none;animation:tipFade 8s both}
+#tip kbd{border:1px solid #fff5;background:#fff2;font:600 12px 'Segoe UI';border-radius:5px;padding:1px 5px}
+@keyframes tipFade{0%,90%{opacity:1}100%{opacity:0;visibility:hidden}}
+</style>
+
 <script>
 const send=m=>chrome.webview.postMessage(m)
 document.getElementById('close').onclick=()=>send('close')
@@ -372,8 +420,11 @@ for(let d of ['w','e','n','s','nw','ne','se','sw']){
  i.onpointerdown=e=>{if(!e.button)send('size:'+d)}
  document.body.append(i)
 }
-let player,playing=true
+let player,playing=true,gain=%volume%
+function audio(){if(player){player.setVolume(gain/100);player.setMuted(!gain)}}
 chrome.webview.addEventListener('message',e=>{
+ if(e.data==='ctrl-on'||e.data==='ctrl-off'){document.body.classList.toggle('held',e.data==='ctrl-on');return}
+ if(e.data.startsWith('sound:')){gain=Number(e.data.slice(6));audio();return}
  playing=e.data==='float-play'
  if(player)playing?player.play():player.pause()
 })
@@ -382,10 +433,15 @@ chrome.webview.addEventListener('message',e=>{
 <script>
 if(window.Twitch){
  player=new Twitch.Player('screen',{parent:[location.hostname],channel:'%channel%',muted:true,autoplay:playing,width:'100%',height:'100%'})
- player.addEventListener(Twitch.Player.READY,()=>{if(!playing)player.pause()})
+ player.addEventListener(Twitch.Player.READY,()=>{audio();if(!playing)player.pause()})
 }else document.querySelector('main').textContent='Player unavailable. Close and reopen this window to retry.'
 </script>";
 }
+
+
+
+
+
 
 
 

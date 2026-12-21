@@ -2,6 +2,7 @@
 if(!bridge)return
 window.useSocialChat=true
 let returnPlayer
+window.sessionPaused=p=>!!p&&p===returnPlayer
 function session(n){
  const current=rooms.get(n)
  if(current?.ready&&!current.player.isPaused()){
@@ -33,11 +34,11 @@ let last='',raf
 function position(){
  raf=0
  const b=frame.getBoundingClientRect()
- const closed=chat.hidden||!selected||window.socialError||(pref.sleep&&document.hidden)
- let msg=closed?'social-close':'social-hide'
- if(!closed&&!dialog.open&&!document.fullscreenElement?.matches('article,iframe')&&b.width>110&&b.height>80&&b.right<=innerWidth+1&&b.x>=0&&b.bottom<=innerHeight+1&&!wall.classList.contains('sorting')&&!moving){
-  const left=Math.max(b.x+2,$('#minChat').getBoundingClientRect().right+2)
-  msg=['social',selected,...[left,b.y,b.right-left-6,b.height-4].map(v=>Math.max(0,Math.round(v*devicePixelRatio)))].join(':')
+ const closed=chat.classList.contains('readingYT')||chat.hidden||!selected||window.socialError||(pref.sleep&&document.hidden)
+ let msg=closed&&!chat.classList.contains('readingYT')?'social-close':'social-hide'
+ if(!closed&&!dialog.open&&!document.fullscreenElement?.matches('article,iframe')&&b.width>110&&b.height>80&&b.right<=innerWidth+1&&b.x>=0&&b.bottom<=innerHeight+1&&!wall.classList.contains('manipulating')&&!wall.classList.contains('sorting')&&!moving){
+  const left=b.x,right=b.right
+  msg=['social',selected,...[left,b.y,right-left,b.height-4].map(v=>Math.max(0,Math.round(v*devicePixelRatio)))].join(':')
  }
  if(msg!==last){last=msg;bridge.postMessage(msg)}
 }
@@ -51,7 +52,7 @@ document.addEventListener('fullscreenchange',queue)
 document.addEventListener('visibilitychange',queue)
 bridge.addEventListener('message',e=>{
  if(e.data==='session-return'){
-  if(returnPlayer&&!paused){
+  if(returnPlayer&&!paused&&!document.querySelector('#transport')?.classList.contains('holding')){
    for(let r of rooms.values())if(r.player===returnPlayer){r.player.play();bridge.postMessage('play-tile:'+r.n)}
   }
   returnPlayer=null
@@ -63,3 +64,4 @@ bridge.addEventListener('message',e=>{
 window.refreshChat=()=>{chatUpdate();queue()}
 queue()
 })()
+

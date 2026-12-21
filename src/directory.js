@@ -102,7 +102,7 @@ function imageFor(r,thumb=false){
  return im
 }
 function fromHelix(a){
- return {n:parse(a.broadcaster_login||a.user_login||a.login||''),name:a.broadcaster_name||a.user_name||a.display_name,game:a.game_name,tags:a.tags||[],language:a.language,title:a.title,pic:a.profile_image_url||(a.broadcaster_login?a.thumbnail_url:''),live:a.is_live??!!a.viewer_count,viewers:a.viewer_count}
+ return {channelId:a.broadcaster_id||a.user_id,broadcast:a.user_login?(a.id||a.started_at):null,n:parse(a.broadcaster_login||a.user_login||a.login||''),name:a.broadcaster_name||a.user_name||a.display_name,game:a.game_name,tags:a.tags||[],language:a.language,title:a.title,pic:a.profile_image_url||(a.broadcaster_login?a.thumbnail_url:''),live:a.is_live??!!a.viewer_count,viewers:a.viewer_count}
 }
 function normalize(arr){let byName=new Map();for(let x of arr)if(x.n&&!byName.has(x.n))byName.set(x.n,x);return [...byName.values()]}
 async function publicLive(page=1){
@@ -173,7 +173,7 @@ function showMatches(s,list,loading=false){
  else if(!list.length&&!n){let tip=el('small');tip.textContent='No matches. Try a Twitch login or channel link.';suggest.append(tip)}
  if(!s.includes('/')&&s.length>=2)addLine('Browse results for “'+s+'”','search',()=>{q.value='';clearMatches();q.blur();browse('results',s)})
 }
-function search(){
+function search(){if(mode==='youtube'||ytKey(q.value)){clearMatches();return}
  clearMatches()
  let s=q.value.trim().slice(0,65),ticket=searchId
  if(!s)return

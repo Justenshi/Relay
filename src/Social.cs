@@ -12,20 +12,22 @@ sealed partial class NativeWindow {
   core.FrameCreated+=(s,e)=>{
    var f=e.Frame;
    f.WebMessageReceived+=(sender,a)=>{
-    if(!a.Source.StartsWith("https://player.twitch.tv/",StringComparison.OrdinalIgnoreCase))return;
+    if(!a.Source.StartsWith("https://player.twitch.tv/",StringComparison.OrdinalIgnoreCase)&&!Regex.IsMatch(a.Source,@"^https://www\.youtube(?:-nocookie)?\.com/embed/[\w-]{11}(?:\?|$)"))return;
     if(a.WebMessageAsJson=="\"relay-player-down\"")surface.PlayerDown();
    };
    playerFrames.Add(f);
    f.Destroyed+=delegate{playerFrames.Remove(f);};
   };
   await core.AddScriptToExecuteOnDocumentCreatedAsync(@"(()=>{
-   const player=location.origin==='https://player.twitch.tv'
+   const yt=['https://www.youtube.com','https://www.youtube-nocookie.com'].includes(location.origin)&&location.pathname.startsWith('/embed/')
+   const player=yt||location.origin==='https://player.twitch.tv'
    if(!player&&!(location.hostname==='localhost'&&window===top))return
    let down=null,block=false
    addEventListener('pointerdown',e=>{
     down=null;block=false
     if(!e.isTrusted||!e.isPrimary||e.button!==0||document.fullscreenElement)return
     if(!player&&!e.target.closest('.video'))return
+    if(yt&&e.target.closest('.ytp-chrome-bottom,.ytp-settings-menu,.ytp-popup,button,a'))return
     if(e.target.closest('input,textarea,select,[role=slider],[role=menuitem],[role=dialog],[contenteditable=true]'))return
     down=[e.clientX,e.clientY]
     chrome.webview.postMessage('relay-player-down')

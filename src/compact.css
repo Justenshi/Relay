@@ -1,0 +1,209 @@
+:root{--cg:194,151,255;--cg-rim:1px solid #f4e3ff26;--surface:linear-gradient(135deg,#ffffff0b,rgba(var(--cg),.06))}
+body:not(.flat):has(#compactDock){background:radial-gradient(ellipse at 84% 4%,rgba(var(--cg),.16),transparent 51%),radial-gradient(ellipse at 12% 90%,rgba(var(--cg),.08),transparent 55%),#0e0d12!important}
+body header{height:68px!important;min-height:68px;padding:0 16px!important;gap:10px!important;background:linear-gradient(120deg,#ffffff0c,#391f5414,#d6c3ff0a)!important;border-bottom:var(--cg-rim);box-shadow:inset 0 1px #fff1,0 6px 26px #0002}
+header .logo b,header .tw .wide,header>.fill{display:none!important}
+header .logo{margin-right:8px;font-size:21px}
+header .logo img{width:37px;height:37px}
+header .tw{padding:0!important;width:36px;justify-content:center}
+header #sections{display:flex;align-items:stretch;gap:3px;height:100%;flex:none;-webkit-app-region:no-drag}
+header #sections button,header #desktopButtons button,#compactDock button,header #settings,header #panelToggle{background:transparent!important;box-shadow:none!important;border:0!important;color:#c5c2ce}
+header #sections button{display:flex!important;position:relative;align-items:center;gap:7px;height:100%;padding:0 12px!important;font-size:14px;border-radius:0;transform:none!important;width:auto!important}
+header #sections button span{display:inline}
+header #sections button:after{content:'';position:absolute;inset:auto 10px 0;height:2px;background:rgb(var(--cg));box-shadow:0 0 12px rgba(var(--cg),.8);transform:scaleX(0);transition:transform .28s}
+header #sections button.current:after{transform:scaleX(1)}
+header #sections button.current{background:linear-gradient(0deg,rgba(var(--cg),.16),transparent 80%)!important;color:rgb(var(--cg))!important}
+header form{flex:1 1 400px!important;max-width:560px!important;min-width:60px!important;margin:0 auto}
+header form .field{height:42px!important;border-radius:28px;border-color:rgba(var(--cg),.46)!important;box-shadow:inset 0 2px 6px #0003,0 0 17px rgba(var(--cg),.09)!important}
+header #desktopButtons{gap:1px!important}
+header #desktopButtons button{width:30px}
+#compactDock{display:flex!important;align-items:center;justify-content:space-between;gap:2px;flex:none;padding:6px 0 10px;border-bottom:var(--cg-rim);-webkit-app-region:no-drag}
+#compactDock button{width:34px!important;min-width:28px;height:34px;padding:0!important;border-radius:11px;display:grid!important;place-items:center}
+#compactDock #chatToggle span,header #compactDock button:not([id^=hub-]){display:none!important}
+header #compactDock{padding:0;border:none}
+#compactDock button.on,#compactDock button[aria-expanded=true],header #panelToggle[aria-expanded=true],#channels button.on,#directory .tabs button.on{color:rgb(var(--cg))!important;background:linear-gradient(135deg,rgba(var(--cg),.26),rgba(var(--cg),.08))!important;box-shadow:inset 0 0 0 1px rgba(var(--cg),.29),inset 0 1px #ffffff24!important}
+header button:hover:not(.current),#compactDock button:hover{background-color:#ffffff12!important;color:white!important}
+header #closeWindow:hover{background:#ac2440!important}
+body.browsing section>nav{display:none!important}
+body.browsing main section #directory{inset:0!important;background:var(--browse-surface)!important;border:0;padding:24px 20px 50px}
+body main>aside:not([hidden]){background:var(--surface)!important;border:var(--cg-rim)!important;border-radius:18px;margin-block:12px;padding:8px 15px 14px;backdrop-filter:blur(22px);box-shadow:inset 0 1px #ffffff09}
+body:not(.sidebarLeft) main>aside{margin-right:12px}
+body.sidebarLeft main>aside{margin-left:12px}
+body.solid main>aside:not([hidden]),body.solid header{background:#19191e!important;backdrop-filter:none}
+section>nav{gap:8px}
+#streamsGrid{gap:18px 15px}
+#streamsGrid .tileWrap{transition:transform .22s}
+#streamsGrid .tileWrap:hover{transform:translateY(-2px)}
+#streamsGrid .channelTile{background:var(--surface);border:var(--cg-rim);border-radius:16px;box-shadow:0 7px 17px #0002,inset 0 -1px #ffffff0f;transform:none!important}
+#streamsGrid .channelTile:hover{border-color:rgba(var(--cg),.55)}
+.channelInfo{background:radial-gradient(ellipse at 70% 0%,rgba(var(--cg),.15),transparent 90%),#17151e96}
+#streamsGrid .autoLive{border:none;background:none;box-shadow:none;color:#bcb8c6}
+#streamsGrid .autoLive svg,.channelInfo>svg{width:18px;height:18px}
+#streamsGrid .autoLive:is(:hover,[aria-pressed=true]){color:#c28aff;filter:drop-shadow(0 0 6px #ad66ff99)}
+#streamsGrid .autoLive[aria-pressed=true] svg{fill:currentColor}
+#panelToggle{position:relative}
+#panelToggle[aria-expanded=false]:after{content:'';position:absolute;right:3px;top:3px;background:rgb(var(--cg));width:6px;height:6px;border-radius:50%}
+@keyframes glassPing{0%,32%,100%{opacity:1}16%{opacity:.42;filter:drop-shadow(0 0 6px rgb(var(--cg)))}}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce) #panelToggle[aria-expanded=false]:after,body:not(.reduce) .pull:not([hidden]) svg{animation:glassPing 3.8s infinite}
+body:not(.reduce) aside #compactDock{animation:enter .22s}
+}
+@media(max-width:1350px){header #sections button{padding:0 7px!important;font-size:13px}header .logo .wide{display:none!important}body header{gap:5px!important}}
+@media(max-width:1150px){header #sections button span,header #count{display:none!important}header #sections button{padding:0 9px!important}section>nav .label{display:none}}
+@media(max-width:840px){header .logo,header #roomFull{display:none!important}body header{padding:0 5px!important;gap:1px!important}header #sections button{padding:0 5px!important}section>nav{overflow-x:auto}}
+
+:root,body{--head:68px!important}
+body main{height:calc(100dvh - 68px)!important}
+body.browsing #empty{display:none!important}
+body main>aside:not([hidden]),body main>#chat:not([hidden]){height:calc(100% - 24px)!important;border-radius:18px!important; padding:8px 15px 14px!important}
+body main>aside:before{display:none}
+@media(min-width:1201px){header #sections button span{display:inline!important}}
+@media(max-width:900px){body main>aside:not([hidden]){background:#1b1924fa!important}}
+body main{overflow:clip!important} body main section{min-height:0} body main>aside>nav,body main>#chat>nav{height:54px}
+body.browsing:not(.flat) main section{background:transparent}
+body.browsing.flat main section{background:#101012}
+body #compactDock .hasNews{color:#fb94be!important}
+body #compactDock{flex-shrink:0}
+body #compactDock button{position:relative}
+body:not(.solid) #compactDock button.on{backdrop-filter:blur(12px)}
+body:not(.reduce) #compactDock button,body:not(.reduce) #sections button{transition:color .2s,box-shadow .22s,background-color .2s}
+body.reduce #sections button:after{transition:none}
+body #compactDock button:hover{color:rgb(var(--cg))!important}
+@media(max-width:1150px){header #sections button span{display:none!important}}
+body:not(.flat):has(#compactDock){background:radial-gradient(ellipse at 29% -23%,rgba(var(--cg),.21),transparent 58%),radial-gradient(ellipse at 100% 100%,rgba(var(--cg),.16),transparent 61%),#0f0e14!important}
+body main{background:transparent}
+header #sections button{font-weight:750}
+header #count{display:none!important}
+header form .mint{background:none!important;color:#ddd!important;border:0;box-shadow:none!important}
+body #directory .dirHead{gap:9px}
+body #directory .dirHead :is(.box,select,.tabs),section>nav :is(.box,#transport,#roomMixer,#presets),dialog .box{border-radius:11px;background:linear-gradient(#ffffff09,#ffffff03);box-shadow:inset 0 1px #ffffff10;border:var(--rim)}
+body #directory .dirHead .tabs button{border-radius:8px}
+body #directory .dirHead .tabs .chosen,dialog .tabs .chosen{background:rgba(var(--cg),.18)!important;color:white;box-shadow:inset 0 0 0 1px rgba(var(--cg),.36)}
+.cgFilters:not([hidden]){display:flex;align-items:center;gap:8px;padding-top:12px;flex-wrap:wrap;animation:enter .2s}
+body #directory:has(#savedTab) .byline{margin:0 0 16px}
+body #directory:has(#savedTab) .byline:has(.loaded){display:none}
+body #directory:has(#savedTab) #streamsGrid{margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr))}
+.roomHeading{font-size:22px;white-space:nowrap;margin-right:10px}
+section>nav>.fill{flex:0}
+#wall article:not(:fullscreen){border-radius:16px;border:var(--cg-rim);box-shadow:0 7px 17px #0002}
+#wall article .bar{background:linear-gradient(115deg,#17151ee6,rgba(var(--cg),.17)),#171520ce}
+#wall article .bar button:not(.on,:hover,:focus-visible,[aria-pressed=true]){background:transparent;box-shadow:none;border-color:transparent}
+body:not(.solid) dialog{background:linear-gradient(125deg,rgba(var(--cg),.11),#ffffff04),#18161fee;border:var(--cg-rim);border-radius:19px;backdrop-filter:blur(24px)}
+@media(max-width:1360px){body:has(aside:not([hidden])) .roomHeading{display:none}}
+@media(min-width:1450px){#transport span{display:none}header form{max-width:620px!important}}
+
+/* Browse surfaces own their background. Keep the player tree mounted and sized. */
+body{
+ --browse-surface:radial-gradient(ellipse at 29% -23%,rgba(var(--cg),.21),transparent 58%),radial-gradient(ellipse at 100% 100%,rgba(var(--cg),.16),transparent 61%),#0f0e14;
+ --cg-control:linear-gradient(145deg,#ffffff0b,#ffffff03),rgba(var(--cg),.035);
+ --cg-active:linear-gradient(125deg,rgba(var(--cg),.26),rgba(var(--cg),.1));
+ --cg-panel:linear-gradient(145deg,rgba(var(--cg),.12),rgba(var(--cg),.035)),#15141cf7;
+}
+body.flat{--browse-surface:#101012}
+body.browsing main section #wall{opacity:0!important;transition:none!important;pointer-events:none;isolation:isolate}
+body.browsing main section #directory{isolation:isolate}
+body :is(.relayDrawer,dialog[open],#suggest:not(:empty)){
+ background:var(--cg-panel)!important;border:var(--cg-rim);border-radius:18px;
+ box-shadow:inset 0 1px #ffffff0f,0 16px 42px #0005;color:#f6f4fb
+}
+body.solid{--cg-panel:#1c1b22}
+body.solid :is(.relayDrawer,dialog[open],#suggest){backdrop-filter:none}
+body .drawerShade{background:#07060d52}
+body .drawerTitle{padding-block:15px}
+body .drawerTitle>svg,body aside>nav>svg,#forYouPane nav>svg{color:rgb(var(--cg))}
+body .relayDrawer .drawerRow{padding:12px 9px;gap:14px;line-height:1.55;border-bottom-color:#ffffff12;border-radius:10px}
+body .relayDrawer .drawerRow:hover,body #forYouRows button:hover,body #channels button:hover{background:rgba(var(--cg),.09)}
+body :is(aside,dialog,.relayDrawer,#directory,footer) :is(.box,.inventory,.field,select,.ytHead button,.drawerFoot button,#rewardState button,.threadReplies,.moreComments,#devTabs button){
+ background:var(--cg-control);color:#edeaf5;border:var(--cg-rim);box-shadow:inset 0 1px #ffffff08;border-radius:11px
+}
+body :is(aside,dialog,.relayDrawer,#directory,footer) :is(.box,.inventory,.ytHead button,.drawerFoot button,#rewardState button):hover,
+body #directory .dirHead .box:hover{background:rgba(var(--cg),.13);border-color:rgba(var(--cg),.4)}
+body :is(aside,dialog,.relayDrawer,#directory,footer) button.square:not(.autoLive,.mint,.on,[aria-pressed=true]){
+ background:transparent;border:1px solid transparent;box-shadow:none;border-radius:9px;color:#d4cedf
+}
+body #directory .tileWrap:has(.poster)>button.square:not(.autoLive){background:#100f18bd;color:#fff;border:var(--cg-rim)}
+body :is(aside,dialog,.relayDrawer,#directory,footer) button.square:not(.autoLive):hover{background-color:rgba(var(--cg),.15);color:white}
+body :is(aside,dialog,#directory) :is(.tabs,.discussionTabs,.ytNav){
+ background:#08071047;border:1px solid #ffffff12;box-shadow:inset 0 1px #0002;border-radius:12px;padding:4px;gap:3px
+}
+body :is(aside,dialog,#directory) :is(.tabs,.discussionTabs,.ytNav) button{
+ color:#d5d0df;background:transparent;border:none;border-radius:8px;box-shadow:none;min-height:30px
+}
+body :is(aside,dialog,#directory) :is(.tabs,.discussionTabs,.ytNav) button:hover{background:rgba(var(--cg),.09);color:white}
+body :is(aside,dialog,#directory) :is(.tabs,.discussionTabs,.ytNav) button:is(.current,.chosen,[aria-pressed=true]),
+body #chat .discussionTabs button[aria-pressed=true],body #devTabs button[aria-pressed=true],body #chat .videoChoices button.on,
+body #directory .topicStrip button[aria-pressed=true],body #directory .dirHead button[aria-expanded=true]{
+ background:var(--cg-active)!important;color:#faf7ff!important;box-shadow:inset 0 0 0 1px rgba(var(--cg),.32),inset 0 1px #ffffff17!important
+}
+body #directory .topicStrip button{height:52px;background:var(--surface);border:var(--cg-rim);border-radius:13px;box-shadow:inset 0 1px #ffffff09}
+body #directory .topicStrip svg{transform:none;width:24px;height:24px;color:rgb(var(--cg));filter:none}
+body #directory .topicStrip button:hover{background:rgba(var(--cg),.13)}
+body #directory .browseTabs button.active{color:rgb(var(--cg));box-shadow:0 2px rgb(var(--cg))}
+body #directory .ytNav{width:fit-content;max-width:100%;margin-bottom:20px}
+body #directory .ytNav button{padding-inline:11px}
+body #directory .ytThumb{border-radius:14px;border:var(--cg-rim)}
+body #directory .ytCaption{gap:9px;padding:9px 3px}
+body #directory .ytCaption .square{flex:none}
+body #directory .ytCard:hover .ytThumb{border-color:rgba(var(--cg),.55)}
+body #forYouPane nav{height:54px}
+body #channels button,body #chat .videoChoices button,body #forYouRows button{border-radius:10px}
+body :is(#channels,#forYouRows,.drawerList,#items,#directory,.commentList,#options){scrollbar-color:rgba(var(--cg),.26) transparent;scrollbar-width:thin}
+body :is(aside,dialog,#directory) :is(input[type=range],input[type=checkbox]){accent-color:rgb(var(--cg))}
+body dialog .setting input[type=checkbox]:checked{background:rgb(var(--cg))}
+body dialog .setting select option,body #directory select option{background:#201f28;color:white}
+body :is(aside,dialog,.relayDrawer,#directory) :is(button,input,select):focus-visible{outline:2px solid rgb(var(--cg));outline-offset:-2px}
+@media(max-width:900px){body #directory .topicStrip button{padding-inline:7px;font-size:13px}body #directory .topicStrip svg{width:18px}}
+@media(prefers-reduced-motion:no-preference){body:not(.reduce) :is(.ytNav,.discussionTabs,.topicStrip,.drawerFoot,.drawerTitle,.tabs) button{transition:background-color .18s,color .18s,box-shadow .18s,border-color .18s}}
+
+/* Live frost uses the real composited frame, never the static preview. */
+#wall.liveTint article:not(.spotlight){position:relative}
+#wall.liveTint.fit article:not(:fullscreen) .video{height:100%!important}
+#wall.liveTint article>.bar{
+ position:absolute;inset:auto 0 0;z-index:5;isolation:auto;
+ background:linear-gradient(110deg,rgba(var(--cg),.11),transparent 65%),rgba(10,9,16,.47);
+ backdrop-filter:blur(15px) saturate(135%);border-top:1px solid #ffffff26;
+ box-shadow:inset 0 1px #ffffff08;text-shadow:0 1px 5px #000
+}
+#wall.liveTint article>.bar:before,#wall.liveTint article>.bar:after{content:none!important}
+#wall.liveTint:not(.hideBars) .barEdge{display:none}
+body.solid #wall.liveTint article>.bar{background:#19191e;backdrop-filter:none}
+body main section>nav>.fill{flex:1}
+body main section>nav :is(#navigation,#transport){display:flex;align-items:center;gap:2px;border:var(--cg-rim);background:var(--cg-control);padding:3px;border-radius:11px;box-shadow:inset 0 1px #ffffff08}
+body main section>nav :is(#navigation,#transport) button,body main section>nav :is(#roomMixer,#presets,#grid,#eco,#mute){border-radius:9px;box-shadow:none}
+body main section>nav :is(#navigation,#transport) button{width:32px;height:30px;padding:0;border:none;background:none}
+body main section>nav :is(#navigation,#transport) button:hover:not(:disabled),body main section>nav :is(#roomMixer,#presets,#grid,#eco,#mute):hover{background:rgba(var(--cg),.15);color:white}
+body main section>nav #transport button span{display:none}
+body main section>nav #transport button svg{width:16px;height:16px}
+body main section>nav :is(#eco,#mute).on{background:var(--cg-active);color:rgb(var(--cg))}
+body main section>nav{overflow-x:auto;scrollbar-width:none}
+body main section>nav>*:not(.fill){flex-shrink:0}
+@media(min-width:1120px){body:has(aside:not([hidden])) main section>nav .roomHeading{display:block;font-size:20px}}
+@media(max-width:1250px){body main section>nav .label{display:none}}
+body #gridMenu,body #wall .volumePanel{background:var(--cg-panel);border:var(--cg-rim);border-radius:13px;box-shadow:0 10px 24px #0005,inset 0 1px #ffffff0b}
+body #gridMenu button{border-radius:9px}
+body #gridMenu button[aria-pressed=true],body main section>nav #transport.holding #topPause{background:var(--cg-active);color:rgb(var(--cg))}
+body #wall .bar button.square:not(.soloActive){border-radius:9px;box-shadow:none}
+body #wall .bar button.square:not(.soloActive):hover{background:rgba(var(--cg),.18)}
+body #wall:not(.liveTint) article>.bar:before{content:none}
+body #wall:not(.liveTint) article>.bar{background:var(--cg-panel)}
+@media(max-width:1320px){body main section>nav{gap:5px;padding-inline:0}body main section>nav .roomHeading{margin-right:3px}}
+@media(max-width:1190px){body main section>nav :is(#navigation,#transport) button{width:28px}}
+body.efficient:not(.solid) #wall.liveTint article>.bar{backdrop-filter:blur(8px) saturate(115%)!important}
+#tray,#wall.focused article:not(.spotlight) :is(.bar,.barEdge,.resizeGrip){display:none!important}
+#wall.focused article.spotlight>.bar:not(:hover,:focus-within){opacity:0;transition:opacity .2s}
+#wall.focused article.spotlight:has(.barEdge:hover)>.bar{opacity:1}
+body #chatTitle a,body #forYouRows button,body #chatTitle button{border-radius:9px;box-shadow:none;background:none;border-color:transparent}
+body #chatTitle :is(a,button):hover,body #forYouRows button:hover{background:var(--cg-active)}
+.previewVolume,.videoSearch{display:flex;align-items:center;gap:10px;padding:7px 12px;border:var(--cg-rim);background:var(--cg-control);border-radius:11px}
+.previewVolume{margin:6px 0;font-size:12px}
+.previewVolume input,.videoSearch input{width:0;flex:1;accent-color:rgb(var(--cg));border:0;background:transparent;color:inherit}
+.previewVolume output{min-width:36px}
+#directory .videoSearch{position:relative;flex:1 1 235px;max-width:530px;height:40px;margin:auto}
+body .recentSearch,body .watchNext{position:fixed;z-index:2100;background:var(--cg-panel);border:var(--cg-rim);backdrop-filter:blur(20px);border-radius:15px;box-shadow:0 12px 40px #0007;padding:10px;overflow:auto;max-height:48vh}
+body .watchNext{top:80px;right:14px;width:min(380px,90vw);max-height:calc(100vh - 100px)}
+.watchNext h2{font-size:18px}
+.watchNext>button,.recentSearch button.square{display:flex;align-items:center;text-align:left;width:100%;height:auto;justify-content:flex-start;padding:10px;gap:11px;background:none;border:0;box-shadow:none;border-radius:10px;overflow-wrap:anywhere;white-space:normal}
+.watchNext>button:hover,.recentSearch button.square:hover{background:var(--cg-active)}
+.watchNext img{width:42%;aspect-ratio:16/9;border-radius:9px}
+.watchNext small{display:block;color:#bbb;margin-top:5px}
+#ytList .shelf{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:start;gap:inherit}
+.shelf h3{grid-column:1/-1;margin:7px 0 0;font-size:18px}
