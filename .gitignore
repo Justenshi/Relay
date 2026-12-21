@@ -12,3 +12,7 @@ ui
 *.user
 *.private.xml
 WebView2/
+
+naudio.*/
+compiler/
+outputs/
