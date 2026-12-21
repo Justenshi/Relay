@@ -33,22 +33,15 @@ addEventListener('resize',()=>list.hidden=true)
 directory.addEventListener('scroll',()=>list.hidden=true)
 link(q,()=>['youtube','shorts'].includes(mode)?'youtube':'twitch',s=>{if(mode==='youtube'||mode==='shorts')browseYT(s);else browse('results',s)})
 $('header form').addEventListener('submit',()=>{if(!['youtube','shorts'].includes(mode)&&!ytKey(q.value))saveSearch('twitch',q.value)},true)
-window.relaySearchBox=(head,term,open)=>{
- const f=el('form','videoSearch'),input=el('input')
- input.placeholder='Search YouTube';input.setAttribute('aria-label',input.placeholder);input.maxLength=100
- input.value=term.startsWith(':')?'':term
- f.append(input);button(f,'Search YouTube','search',()=>f.requestSubmit()).type='button'
- f.onsubmit=e=>{e.preventDefault();if(input.value.trim())open(input.value.trim())}
- head.children[0].after(f);link(input,()=> 'youtube',open)
-}
 const pane=el('div','watchNext')
-pane.hidden=true;document.body.append(pane)
-function close(){pane.hidden=true}
+pane.hidden=true;chat.append(pane)
+function close(){pane.hidden=true;chat.classList.remove('suggesting');if(pane.restoreClosed&&!chat.hidden&&!moving)panel('chat');pane.restoreClosed=false;window.refreshChat?.()}
+window.dismissNext=close
 addEventListener('keydown',e=>{if(e.key==='Escape')close()})
-addEventListener('pointerdown',e=>{if(!pane.contains(e.target))close()},true)
+$('#compactDock').addEventListener('click',e=>{if(!pane.hidden){if(e.target.closest('#chatToggle'))e.stopPropagation();pane.restoreClosed=false;close()}},true)
 window.showNextVideos=n=>{
  if(mode!=='watch')return
- pane.replaceChildren();pane.hidden=false
+ if(chat.hidden){pane.restoreClosed=true;panel('chat')};chat.classList.add('suggesting');pane.replaceChildren();pane.hidden=false
  const head=el('div','row'),h=el('h2','fill')
  h.textContent='Watch more';head.append(h);button(head,'Close suggestions','x',close);pane.append(head)
  const known=new Map(Object.entries(pref.ytDetails||{}).map(([k,v])=>[k,{...v,title:ytTitle(k)}]))

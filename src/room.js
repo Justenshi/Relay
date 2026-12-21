@@ -4,7 +4,7 @@ const tik=n.startsWith('tt:'),isYT=n.startsWith('yt:')||tik
 if(!parse(n)||rooms.has(n))return
 const card=el('article'),video=el('div','video'),bar=el('div','bar'),r={card,n,video,silent:true,volume:Number.isFinite(pref.levels?.[n])?Math.min(1,Math.max(0,pref.levels[n])):pref.volume/100}
 const scene=tik?'':isYT?'https://i.ytimg.com/vi/'+n.slice(3)+'/hqdefault.jpg':'https://static-cdn.jtvnw.net/previews-ttv/live_user_'+n+'-640x360.jpg';r.scene=scene;bar.style.setProperty('--scene','url('+scene+')');rooms.set(n,r);card.dataset.n=n;card.append(video,bar);wall.append(card)
-const trigger=el('div','barEdge');card.append(trigger)
+queueMicrotask(()=>window.decorateTile?.(r));const trigger=el('div','barEdge');card.append(trigger)
 bar.innerHTML='<span class=avatar style="--color:'+['#78ebca','#bda2ff','#ffbf82','#81bcff','#f194b8'][(rooms.size-1)%5]+'">'+n.slice(0,2).toUpperCase()+'</span><strong></strong><div class=fill></div>'
 bar.querySelector('strong').textContent=tik?'@'+n.slice(3):isYT?(window.ytTitle?.(n)||n.slice(3)):n
 
@@ -247,6 +247,7 @@ function fitTileResize(source,n,wanted){
 function packTiles(source,pinned){
  const width=wall.clientWidth,minH=(pref.liveTint||pref.hideBars)?300:350
  const placed=[],result={},names=[...rooms.keys()]
+ if(pref.locks?.length)names.sort((a,b)=>Number(pref.locks.includes(b))-Number(pref.locks.includes(a)))
  if(pinned&&rooms.has(pinned))names.unshift(...names.splice(names.indexOf(pinned),1))
  for(const n of names){
   const wanted=Object.hasOwn(source,n)?source[n]:{x:2,y:2,w:Math.min(560,width-4),h:minH}
@@ -272,7 +273,7 @@ function packTiles(source,pinned){
   }
   placed.push(result[n]={x,y,w,h})
  }
- if(!pinned&&names.length>1&&placed.some(t=>t.y+t.h>wall.clientHeight-2)){
+ if(!pinned&&!names.some(n=>pref.locks?.includes(n))&&names.length>1&&placed.some(t=>t.y+t.h>wall.clientHeight-2)){
   const first=names[0]
   return fitTileResize(result,first,result[first])||result
  }
@@ -307,24 +308,26 @@ function resize(){
    if(frame>score){score=frame;cols=n}
   }
  }
- const rows=Math.ceil(k/cols)||1,trio=k===3&&cols===2&&!requested
+ const rows=Math.ceil(k/cols)||1
  const available=Math.floor((width+16)/cols)-16
- let row=Math.max(minHeight,Math.min(Math.floor(available*9/16)+barHeight,Math.floor((h+16)/rows)-16))
- if(requested)row=Math.max(minHeight,Math.round(available*9/16)+barHeight)
- if(trio)row=Math.max(minHeight,Math.min(Math.floor(available*9/16)+barHeight,h-minHeight-16))
- const tile=requested?available:Math.max(Math.min(400,available),Math.min(available,Math.ceil((row-barHeight)*16/9)))
+ // Explicit columns are width-driven. Auto only scales down for a grid that fits.
+ const budget=Math.floor((h+16)/rows)-16
+ const fillWidth=requested||budget<minHeight
+ const natural=Math.round(available*9/16)+barHeight
+ const row=Math.max(minHeight,fillWidth?natural:Math.min(natural,budget))
+ const tile=fillWidth?available:Math.min(available,Math.ceil((row-barHeight)*16/9))
  const remainder=k%cols
  const key=cols+':'+remainder
  const saved=pref.rowSlots?.[key]
  const offsets=Array.isArray(saved)&&saved.length===remainder&&saved.every((x,i)=>Number.isInteger(x)&&x>=0&&x<=2*(cols-1)&&(!i||x>=saved[i-1]+2))
   ?saved:Array.from({length:remainder},(_,i)=>cols-remainder+2*i)
  wall.dropGrid={cols,key,offsets}
- const lastHeight=trio?Math.max(minHeight,Math.min(h-row-16,Math.floor(tile*.78*9/16)+barHeight)):row
+ const lastHeight=row
  wall.classList.toggle('fit',!!k)
  wall.style.setProperty('--cols',cols)
  wall.style.setProperty('--tile',tile+'px')
  wall.style.setProperty('--row',row+'px')
- wall.style.gridTemplateRows=trio?'repeat('+(rows-1)+','+row+'px) '+lastHeight+'px':''
+ wall.style.gridTemplateRows=''
  wall.style.alignContent=k&&(row+16)*(rows-1)+lastHeight<=h?'center':'start'
  let i=0
  for(const r of rooms.values()){
@@ -333,9 +336,10 @@ function resize(){
   const offset=count<cols?offsets[i%cols]:2*(i%cols)
   target.style.gridColumn=(1+offset)+' / span 2'
   target.style.gridRow=1+Math.floor(i/cols)
-  target.style.maxWidth=trio&&i===2?Math.min(tile,Math.max(400,Math.round(tile*.78)))+'px':''
+  target.style.maxWidth=''
   i++
  }
+ if(!focus&&window.primaryLayout?.())return
  if(pref.freeLayout&&k&&!focus){
   paintTiles(packTiles(pref.freeLayout))
   gridButton.innerHTML=I('grid-2x2')+'Free'+I('chevron-down')
@@ -375,7 +379,7 @@ function pickGrid(){
    const before=new Map()
    if(!pref.reduce&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
     for(let {card} of rooms.values())before.set(card,card.getBoundingClientRect())
-   gridMenu.hidePopover();focus='';delete pref.freeLayout;pref.cols=n;layout();wall.scrollTop=0;save();gridButton.focus()
+   window.markLayout?.();pref.primary='';pref.locks=[];gridMenu.hidePopover();focus='';delete pref.freeLayout;pref.cols=n;layout();wall.scrollTop=0;save();gridButton.focus()
    for(let [card,a] of before){
     const z=card.getBoundingClientRect()
     if(!z.width||!z.height||z.top>innerHeight)continue
@@ -391,14 +395,14 @@ function pickGrid(){
  free.onclick=()=>{
   gridMenu.hidePopover()
   if(focus){focus='';layout()}
-  pref.freeLayout=snapshotTiles()
+  window.markLayout?.();pref.primary='';pref.freeLayout=snapshotTiles()
   resize();save();toast('Drag a video to move · Drag any corner to resize')
  }
  gridMenu.append(free)
  if(pref.freeLayout){
   const reset=el('button')
   reset.innerHTML=I('layout-grid')+'Restore grid'
-  reset.onclick=()=>{delete pref.freeLayout;focus='';gridMenu.hidePopover();layout();save()}
+  reset.onclick=()=>{window.markLayout?.();pref.locks=[];pref.primary='';delete pref.freeLayout;focus='';gridMenu.hidePopover();layout();save()}
   gridMenu.append(reset)
  }
 
@@ -423,7 +427,7 @@ layout()
 $('#back').onclick=()=>switchChannel(-1)
 $('#forward').onclick=()=>switchChannel(1)
 $('#overview').onclick=()=>switchChannel(0)
-function layout(){window.glassTone?.();
+function layout(){window.restoreArrangement?.();window.styleRoom?.();window.glassTone?.();
 wall.classList.toggle('liveTint',!!pref.liveTint);wall.classList.toggle('hideBars',pref.hideBars);wall.classList.toggle('ambient',!!pref.ambient)
 document.body.classList.toggle('basic',!pref.depth)
 $('#back').disabled=$('#forward').disabled=rooms.size<2
@@ -464,6 +468,12 @@ aside.hidden=true;$('#chat').hidden=false
 
 
 document.onkeydown=e=>{if(e.key==='Escape'&&focus&&!dialog.open){switchChannel(0);return}if(!pref.shortcuts||dialog.open||e.target.tagName==='INPUT'||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='/'){e.preventDefault();q.focus()}if(e.key==='m')$('#mute').click();if(e.key==='Escape'){focus='';layout()}}
+let session11
+try{session11=JSON.parse(localStorage.roomSession11||'null')}catch{}
+if(pref.restore&&session11&&session11.names===JSON.stringify(pref.channels)){
+ if(session11.stopped)paused=true
+ if(pref.channels?.includes(session11.focus))focus=session11.focus
+}
 const launchRoom=(pref.channels||[]).filter(n=>typeof n==='string'&&parse(n))
 const recover=()=>{if(!launchRoom.length)return;for(const n of launchRoom)if(!rooms.has(n))add(n);layout();toast('Room recovered · audio starts muted')}
 window.chrome?.webview?.addEventListener('message',e=>{if(e.data?.recoverRoom)recover()})
@@ -477,7 +487,7 @@ for(let r of rooms.values()){
 if(!r.ready||Date.now()-r.changed<1500)continue
 if(pref.eco&&document.hidden&&r.silent)continue
 let vol=r.player.getVolume?.()
-if(typeof vol==='number'&&!r.silent&&!muted&&Date.now()-(r.volumeChanged||0)>1400&&Math.abs(vol-r.volume)>.009){r.volume=vol;volumeDisplay(r)}
+if(!r.attenuated&&typeof vol==='number'&&!r.silent&&!muted&&Date.now()-(r.volumeChanged||0)>1400&&Math.abs(vol-r.volume)>.009){r.volume=vol;volumeDisplay(r)}
 let actual=r.player.getMuted()
 if(typeof actual!=='boolean'||actual===(document.body.dataset.platform==='tiktok'||muted||r.silent))continue
 r.applied=actual
@@ -485,6 +495,7 @@ if(document.body.dataset.platform==='tiktok'){r.applied=undefined;applyMix(r);co
 if(!muted)r.silent=actual
 applyMix(r)
 }showSolo()},1000)
+
 
 
 

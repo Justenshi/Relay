@@ -121,7 +121,19 @@ sealed partial class NativeWindow {
    slot.rect=rect;slot.sound=sound;slot.paused=pause;
    if(create){
     await v.EnsureCoreWebView2Async(env);if(v.IsDisposed)return;
-    var c=v.CoreWebView2;
+var c=v.CoreWebView2;
+    try{c.Profile.PreferredColorScheme=Microsoft.Web.WebView2.Core.CoreWebView2PreferredColorScheme.Dark;}catch{}
+    if(key=="feed"||key=="shorts")await c.AddScriptToExecuteOnDocumentCreatedAsync(@"(()=>{
+     const yt=location.hostname==='www.youtube.com';
+     if(!yt&&location.hostname!=='www.tiktok.com')return;
+     function dark(){let root=document.documentElement;if(!root)return;
+      if(yt&&!root.hasAttribute('dark'))root.setAttribute('dark','');
+      if(!yt&&root.dataset.theme!=='dark')root.dataset.theme='dark';
+      root.style.colorScheme='dark';
+     }
+     document.addEventListener('DOMContentLoaded',()=>{dark();new MutationObserver(dark).observe(document.documentElement,{attributes:true,attributeFilter:['dark','data-theme']})});
+    })()");
+
     c.Settings.IsWebMessageEnabled=false;c.Settings.IsStatusBarEnabled=false;c.Settings.AreDevToolsEnabled=false;
     c.NavigationStarting+=(s,e)=>{
 

@@ -1,0 +1,59 @@
+body{--speed:260ms;isolation:isolate}
+body[data-motion="3"]{--speed:490ms}
+body[data-motion="0"] *,body[data-motion="0"] *::before,body[data-motion="0"] *::after,body.pressure *,body.pressure *::after,body[data-motion="1"] *{animation:none!important;transition:none!important}
+#roomPaper,#roomBackdrop{position:fixed;inset:-4%;pointer-events:none;background:center/cover;z-index:-1}
+#roomBackdrop{filter:blur(75px) saturate(160%);opacity:.28;transition:background-image 1s}
+body.oled:has(#compactDock),body.oled #directory,body.oled #chat,body.oled header,body.oled main>section>nav{background:#000!important}
+.oled #roomBackdrop,.oled #roomPaper{display:none}
+body:not(.solid):not(.pressure) :is(header,#chat,main>aside,dialog,#wall.liveTint article>.bar){backdrop-filter:blur(var(--glassBlur)) saturate(135%)!important}
+body.pressure :is(header,#chat,aside,.bar){backdrop-filter:none!important;background:#18171eeb!important}
+body :is(header,#chat,aside,dialog,.bar,.setting,button){transition:background-color var(--speed),color var(--speed),border-color var(--speed),box-shadow var(--speed)}
+body :is(header,section>nav,#options,#compactDock,.bar button){zoom:var(--uiScale)}
+body.simpleNav #sections button span,body.simpleNav header .logo span,body.simpleNav .roomHeading{display:none!important}
+#sections{position:relative}
+#sections .liquid{position:absolute;pointer-events:none;bottom:0;left:0;height:2px;background:rgb(var(--cg));box-shadow:0 0 12px rgba(var(--cg),.7);transition:transform var(--speed) cubic-bezier(.22,.85,.23,1),width var(--speed)}
+body header #sections button.current:after{display:none}
+body button>svg{transition:transform var(--speed) cubic-bezier(.1,.8,.25,1.3)}
+body button:hover>svg{transform:scale(1.09)}
+body #settings:hover svg,body [title^=Refresh]:hover>svg{transform:rotate(50deg)}
+body[data-motion="3"] button:hover>svg{filter:drop-shadow(0 0 5px rgba(var(--cg),.65))}
+body :is(#minChat,#hide,.pull) svg{display:none!important}
+body :is(#minChat,#hide,.pull):after{content:"";position:absolute;top:50%;left:50%;width:4px;height:40px;border-radius:8px;transform:translate(-50%,-50%);background:rgb(var(--cg));box-shadow:0 0 9px rgba(var(--cg),.5);animation:glint11 6s ease infinite;transition:all .22s}
+body :is(#minChat,#hide,.pull):is(:hover,:focus-visible):after{animation:none;width:9px;height:58px;background:rgb(var(--cg))}
+@keyframes glint11{0%,75%,100%{opacity:.34}84%{opacity:1;height:52px}93%{opacity:.6}}
+body #chat.suggesting>:not(#compactDock,.watchNext,#minChat){display:none!important}
+body #chat .watchNext{position:static;inset:auto;width:100%;flex:1;min-height:0;max-height:none;box-shadow:none;background:none;border:0;padding:4px;overflow:auto}
+body #chat .watchNext>button{display:flex;width:100%;padding:8px;gap:9px;white-space:normal;text-align:left;height:auto}
+body #chat .watchNext img{flex:none;object-fit:cover;align-self:start}
+body #chat .watchNext span{min-width:0;overflow-wrap:anywhere}
+body #chat .watchNext .row{position:sticky;top:0;background:#17171bf5;border-radius:10px;padding:5px}
+@media(max-width:900px){body main:has(.suggesting){display:flex;flex-direction:column}body main:has(.suggesting) section{min-height:0;flex:1}body main #chat.suggesting{position:relative;inset:auto;width:100%;height:36%;flex:none;order:5}}
+.tileOptions{display:grid;gap:5px;max-height:60vh;overflow:auto}
+.tileOptions button.square{display:flex;justify-content:start;padding:9px 14px;gap:10px;width:100%;height:auto;white-space:normal;text-align:left;border-radius:10px}
+.tileOptions button svg{flex:none}
+article.locked .tileSizer{display:none!important}
+#undoLayout:disabled{opacity:.38}
+.livePeek{position:absolute;inset:0;border:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.poster,.ytThumb,.gameArt{background-color:#24242b}
+:is(.poster,.ytThumb,.gameArt):has(img:not([data-loaded])){background-image:linear-gradient(100deg,transparent 35%,#ffffff13 50%,transparent 65%);background-size:230% 100%;animation:waiting11 1.8s linear infinite}
+@keyframes waiting11{from{background-position:170% 0}to{background-position:-70% 0}}
+.gameArt.missingArt{background:linear-gradient(135deg,rgba(var(--cg),.35),#17151e)}
+.gameArt.missingArt:after{content:attr(data-label);font-size:26px;font-weight:bold}
+#roomMixer{position:relative}
+.levelDot{position:absolute;bottom:2px;left:20%;width:60%;height:2px;background:#88efce;transform:scaleX(var(--level,0));transition:transform .28s}
+#options input[type=file]{width:180px}
+#options input[type=range]{accent-color:rgb(var(--cg))}
+#options input[type=color]{width:48px;height:28px;padding:2px}
+body main>#chat.suggesting:not([hidden]){display:flex!important;flex-direction:column!important}
+body main>#chat.suggesting:not([hidden])>.watchNext:not([hidden]){display:block!important}
+@media(max-width:900px){
+ body main>#chat.suggesting:not([hidden]){height:36%!important;position:relative!important;inset:auto!important;margin:0!important;width:100%!important}
+ body main:has(.suggesting) section{width:100%;height:64%!important}
+}
+.soundOn .volumeGroup>button:first-child:after{content:"";position:absolute;bottom:0;left:40%;width:20%;height:2px;background:#77ffca;border-radius:4px}
+.soundOn .volumeGroup>button:first-child{position:relative}
+body[data-motion="0"] *{scroll-behavior:auto!important}
+@property --accent11{syntax:"<color>";initial-value:#c297ff;inherits:true}
+body{--accent11:rgb(var(--cg));transition:--accent11 var(--speed),background-color var(--speed)}
+body #sections .liquid{background:var(--accent11)}
+body:not(.oled):not(.flat):has(#compactDock){background:radial-gradient(ellipse at 84% 4%,color-mix(in srgb,var(--accent11) 16%,transparent),transparent 51%),radial-gradient(ellipse at 12% 90%,color-mix(in srgb,var(--accent11) 8%,transparent),transparent 55%),#0e0d12!important}

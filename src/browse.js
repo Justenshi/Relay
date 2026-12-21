@@ -1,5 +1,5 @@
 function setView(which){
- window.leaveFeed?.();mode=which;window.relayTrace?.view(which);document.body.dataset.platform=(which==='youtube'||which==='shorts')?'youtube':which==='tiktok'?'tiktok':'twitch';mix();viewId++;window.ytViewChanged?.(which)
+ if(which!=='watch'&&chat.classList.contains('suggesting'))window.dismissNext?.();window.stopLivePeek?.();window.leaveFeed?.();mode=which;window.relayTrace?.view(which);document.body.dataset.platform=(which==='youtube'||which==='shorts')?'youtube':which==='tiktok'?'tiktok':'twitch';mix();viewId++;window.ytViewChanged?.(which)
  for(let id of ['watch','discover','following'])$('#'+id).classList.toggle('current',which===id||which==='saved'&&id==='following'||which==='results'&&id==='discover')
  directory.hidden=which==='watch'
  wall.inert=which!=='watch'
@@ -18,7 +18,7 @@ function paintGrid(){
  for(let r of list){
   let b=el('button','channelTile');b.title=(rooms.has(r.n)?'Show ':'Add ')+r.n
   if(r.live){
-   let cover=el('div','poster');cover.append(imageFor(r,true))
+   let cover=el('div','poster');cover.append(imageFor(r,true));window.livePeek?.(cover,r.n)
    cover.insertAdjacentHTML('beforeend','<b>Live</b>'+(r.viewers?'<span>'+esc(channelText({viewers:r.viewers}))+'</span>':''))
    b.append(cover)
   }

@@ -26,3 +26,5 @@
 @media(prefers-reduced-motion:no-preference){
  body:not(.reduce) .dropGuide{transition:left .14s cubic-bezier(.2,.8,.2,1)}
 }
+
+body .dropGuide{border-color:rgb(var(--cg));background:rgba(var(--cg),.12);box-shadow:inset 0 0 30px rgba(var(--cg),.2)}

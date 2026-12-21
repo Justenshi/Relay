@@ -19,9 +19,9 @@ $('#streams').innerHTML=list.length?'<div class="row stat dim"><span>Channel</sp
 $('#processes').textContent=reading.processes?reading.processes+' processes · updated '+new Date().toLocaleTimeString():'Waiting for Windows process data.'
 }
 async function collect(){
-if(collecting||document.hidden||!pref.meter||(pref.eco&&!$('#tray').matches(':hover,:focus-within,.shown')&&!(dialog.open&&$('#usage'))))return
+if(collecting||document.hidden||!pref.adaptive&&!pref.meter||(!pref.adaptive&&pref.eco&&!$('#tray').matches(':hover,:focus-within,.shown')&&!(dialog.open&&$('#usage'))))return
 collecting=true
-try{reading=await (await fetch('/metrics',{signal:AbortSignal.timeout(6000)})).json()}catch{reading={}}
+try{reading=await (await fetch('/metrics',{signal:AbortSignal.timeout(6000)})).json();window.loadSample?.(reading)}catch{reading={}}
 finally{collecting=false;paint()}
 }
 function showMonitor(){
@@ -32,6 +32,7 @@ $('#tray').addEventListener('pointerenter',()=>{if(pref.eco)collect()})
 meter.onclick=showMonitor
 function startMonitor(){
 clearInterval(sampleTimer);meter.hidden=!pref.meter
-if(pref.meter){paint();collect();sampleTimer=setInterval(collect,pref.interval*1000)}
+if(pref.adaptive||pref.meter){paint();collect();sampleTimer=setInterval(collect,pref.interval*1000)}
 }
 startMonitor()
+

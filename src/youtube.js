@@ -145,7 +145,6 @@ function open(term,restore=false){
  busy=false;retry=false
  q.value=term.startsWith(':')?'':term
  directory.innerHTML='<div class="ytPage"><div class="ytHead"><h2>'+mark+' YouTube</h2><button id="ytSync">'+I('refresh-cw')+' Sync videos</button><button id="ytAccount"></button></div><div class="ytNav"></div><p id="ytInfo" role="status"></p><div id="ytList"></div><button id="ytMore" hidden></button></div>'
- window.relaySearchBox?.($('.ytHead'),term,open)
  $('#ytSync').onclick=syncVideos
  $('#ytAccount').onclick=()=>{window.stopYtHover?.();bridge?.postMessage('ytAccount')}
  showAccount()

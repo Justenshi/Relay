@@ -34,7 +34,7 @@ let last='',raf
 function position(){
  raf=0
  const b=frame.getBoundingClientRect()
- const closed=chat.classList.contains('readingYT')||chat.hidden||!selected||window.socialError||(pref.sleep&&document.hidden)
+ const closed=chat.classList.contains('suggesting')||chat.classList.contains('readingYT')||chat.hidden||!selected||window.socialError||(pref.sleep&&document.hidden)
  let msg=closed&&!chat.classList.contains('readingYT')?'social-close':'social-hide'
  if(!closed&&!dialog.open&&!document.fullscreenElement?.matches('article,iframe')&&b.width>110&&b.height>80&&b.right<=innerWidth+1&&b.x>=0&&b.bottom<=innerHeight+1&&!wall.classList.contains('manipulating')&&!wall.classList.contains('sorting')&&!moving){
   const left=b.x,right=b.right

@@ -159,7 +159,7 @@ function readRoom(){
 let pref=readRoom(),rooms=new Map(),focus='',muted=false,paused=false,timer,tab='free',data={free:[],drops:[],subs:[]}
 pref.eco??=true;pref.cols??=0;pref.stars??=[];pref.reduce??=matchMedia('(prefers-reduced-motion)').matches
 function save(){
- pref.channels=[...rooms.keys()]
+ pref.channels=[...rooms.keys()];window.saveArrangement?.()
  pref.levels=Object.fromEntries([...rooms].map(([n,r])=>[n,r.volume]))
  const text=JSON.stringify(pref)
  localStorage.relay=text
@@ -179,6 +179,7 @@ function parse(s){if(typeof s==='string'&&/^tt:[a-zA-Z0-9._]{1,32}$/.test(s))ret
 function submit(n){if(window.backToRoom)window.backToRoom();if(!n)return toast('Enter a Twitch channel name or channel URL.');q.value='';clearMatches();q.blur();focus='';priority=n;paused=false;add(n);layout();rooms.get(n).card.scrollIntoView({block:'nearest'});save()}
 $('form').onsubmit=e=>{e.preventDefault();chooseResult()}
 </script>
+
 
 
 

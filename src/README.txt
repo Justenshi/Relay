@@ -1,4 +1,16 @@
-Relay 1.6.0 for Windows x64
+Relay 1.6.1 · Watch room improvements
+
+• Fixed columns use the full available width. Scroll down for additional rows.
+• Drag onto another stream to swap just those two. An outline shows the drop location.
+• Hold Shift for free placement. Use Ctrl+Z to undo a layout change.
+• Use the three dots on a tile to pin a primary stream or lock its size.
+• Relay remembers layouts and restores more of your room after restart.
+• Watch more now docks beside videos. Use the main search bar for YouTube.
+• Discover loads more categories as you scroll. Hover over Twitch cards for muted previews.
+• Added motion levels, OLED Black, accent colors and custom wallpapers.
+• Added adaptive performance, optional volume leveling and local viewing history.
+• Improved dark mode for Shorts and TikTok.
+
 
 Update from Settings > Updates. Microsoft Edge WebView2 Runtime is required.
 

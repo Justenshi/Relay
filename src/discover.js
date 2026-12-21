@@ -126,19 +126,28 @@ async function fetchGames(ticket,append=false){
   gameCursor=games.length>merged.length?cursor:''
   if(!query){original=games;originCursor=gameCursor}
   status.textContent=account?'Twitch categories · Viewer counts via TwitchTracker':query?'Twitchmetrics results':'Live estimates via TwitchTracker'
-  paintGames();if(!append&&topic)setTimeout(fillTopic,0)
+  paintGames();if(!append)setTimeout(()=>{if(ticket===viewId)fillTopic()},0)
  }catch(err){
   if(ticket===viewId&&version===searchVersion)status.textContent=err.message||'Unable to load categories. Try refresh.'
  }finally{if(ticket===viewId&&version===searchVersion)more.disabled=false}
 }
-let fillToken=0
+let fillToken=0,scrollTimer
+directory.addEventListener('scroll',()=>{
+ if(mode!=='categories'||query)return
+ clearTimeout(scrollTimer)
+ scrollTimer=setTimeout(()=>{
+  if(mode==='categories'&&gameCursor&&!query&&!$('#nextResults')?.disabled&&directory.scrollTop+directory.clientHeight>=directory.scrollHeight-240)fillTopic()
+ },120)
+})
 async function fillTopic(){
- const token=++fillToken,ticket=viewId,t=topic
- for(let i=0;i<8&&t&&token===fillToken&&ticket===viewId&&mode==='categories'&&gameCursor&&!query;i++){
+ if(!document.querySelector('#nextResults:enabled'))return
+ const token=++fillToken,ticket=viewId
+ for(let i=0;i<32&&token===fillToken&&ticket===viewId&&mode==='categories'&&gameCursor&&!query;i++){
   const grid=$('#categoryGrid'),btn=$('#nextResults')
-  if(!grid||btn.disabled||grid.offsetHeight>directory.clientHeight+150)return
+  if(!grid||btn.disabled||grid.offsetHeight>directory.scrollTop+directory.clientHeight+150)return
   const prev=gameCursor;await fetchGames(ticket,true)
   if(prev===gameCursor)return
+  await new Promise(resolve=>setTimeout(resolve,220))
  }
 }
 function paintGames(){
@@ -152,7 +161,7 @@ function paintGames(){
   cover.innerHTML=I('gamepad-2')
   im.loading='lazy';im.alt='';im.referrerPolicy='no-referrer'
   im.src=safePic(r.pic)?.replace(/-\d+x\d+\.jpg$/,'-285x380.jpg')||'https://static-cdn.jtvnw.net/ttv-boxart/'+encodeURIComponent(r.name)+'-285x380.jpg'
-  im.onerror=()=>im.remove();cover.append(im)
+  let attempts=0;im.onerror=()=>{if(!attempts++){im.src='https://static-cdn.jtvnw.net/ttv-boxart/'+encodeURIComponent(r.name)+'-144x192.jpg';return}im.remove();cover.classList.add('missingArt');cover.dataset.label=r.name.slice(0,2).toUpperCase()};cover.append(im)
   title.textContent=r.name;b.title=r.name
   meta.textContent=r.viewers!=null?channelText({viewers:r.viewers})||'0 viewers':labels(r.name)[0]
   b.append(cover,title,meta)
@@ -194,3 +203,4 @@ function openGames(restore=false){
 }
 window.discoverCategories=openGames
 })()
+

@@ -22,7 +22,7 @@ function restore(item){
  }
  for(const n of item.names)if(!rooms.has(n))add(n)
  pref.freeLayout=structuredClone(item.free||null);pref.cols=item.cols;paused=false;priority=''
- arrange(item.names)
+ pref.primary=item.primary||'';pref.locks=[...(item.locks||[])];window.openingPreset=true;try{arrange(item.names)}finally{window.openingPreset=false}
  wall.scrollTop=0;dialog.close();toast('Opened '+item.label)
 }
 function presets(){
@@ -55,7 +55,7 @@ function presets(){
   const label=input.value.trim()
   if(!label||!rooms.size)return
   if(pref.presets.some(x=>x.label.toLowerCase()===label.toLowerCase())){input.setCustomValidity('Choose a different name.');input.reportValidity();return}
-  pref.presets.unshift({label,names:[...rooms.keys()],cols:pref.cols||0,free:structuredClone(pref.freeLayout||null)})
+  pref.presets.unshift({label,primary:pref.primary,locks:[...(pref.locks||[])],names:[...rooms.keys()],cols:pref.cols||0,free:structuredClone(pref.freeLayout||null)})
   save();presets()
  }
  input.oninput=()=>input.setCustomValidity('')
@@ -66,7 +66,7 @@ function presets(){
   row.append(open)
   button(row,'Update with current room','refresh-cw',()=>{
    if(!rooms.size)return
-   item.names=[...rooms.keys()];item.cols=pref.cols||0;item.free=structuredClone(pref.freeLayout||null);save();presets()
+   item.primary=pref.primary;item.locks=[...(pref.locks||[])];item.names=[...rooms.keys()];item.cols=pref.cols||0;item.free=structuredClone(pref.freeLayout||null);save();presets()
   }).disabled=!rooms.size
   const remove=button(row,'Delete preset','x',()=>{
    if(!remove.dataset.ask){remove.dataset.ask='1';remove.className='box';remove.textContent='Delete?';return}
@@ -76,26 +76,27 @@ function presets(){
  }
 }
 let nativeHandle
-window.relayTileDrag=(phase,x,y)=>{
+window.relayTileDrag=(phase,x,y,shift=false)=>{
  if(phase==='begin'){
   if(nativeHandle||focus||document.fullscreenElement)return
   const card=document.elementFromPoint(x,y)?.closest('.video')?.closest('article')
   const name=card?.querySelector('strong[data-grab]')
   if(!name||!wall.contains(card)||(!pref.freeLayout&&rooms.size<2))return
-  window.chrome?.webview?.postMessage('capture-drag');nativeHandle=name;name.onpointerdown({native:true,isPrimary:true,clientX:x,clientY:y})
+  window.chrome?.webview?.postMessage('capture-drag');nativeHandle=name;name.onpointerdown({shiftKey:shift,native:true,isPrimary:true,clientX:x,clientY:y})
   return
  }
  const handle=nativeHandle
  if(!handle)return
- if(phase==='move')handle.onpointermove?.({clientX:x,clientY:y})
+ if(phase==='move')handle.onpointermove?.({shiftKey:shift,clientX:x,clientY:y})
  else handle.onpointerup?.({type:phase==='end'?'pointerup':'pointercancel'})
 }
 window.chrome?.webview?.addEventListener('message',e=>{
  const m=e.data
- if(m?.kind==='tileDrag')window.relayTileDrag(m.phase,m.x,m.y)
+ if(m?.kind==='tileDrag')window.relayTileDrag(m.phase,m.x,m.y,m.shift)
 })
 function changeTile(e,n,handle,sizing){
  if(e.button||!e.isPrimary||focus||document.fullscreenElement)return
+ if(pref.locks?.includes(n)){toast('Unlock this tile before editing');return}
  const initial=snapshotTiles(),box=initial[n],scroll=wall.scrollTop,card=rooms.get(n).card
  if(!e.native)handle.setPointerCapture(e.pointerId);wall.classList.add('manipulating')
  let current,last,frame,preview
@@ -123,7 +124,14 @@ function changeTile(e,n,handle,sizing){
   if(!current&&Math.hypot(dx,dy)<4)return
   wall.classList.add('manipulating');card.classList.add('editing')
   const size=sizing?{...box,w:Math.round(box.w+dx),h:Math.round(box.h+dy)}:{...box,x:box.x+dx,y:box.y+dy}
+  if(!sizing&&!last.shiftKey&&!window.freeShift)window.magnet?.(size,initial,n)
   current=sizing?(splitResize(initial,n,dx,dy,handle.dataset.corner||'se')||current||initial):freeMove(initial,n,size,last.clientX,last.clientY)
+  const blocked=c=>pref.locks?.some(k=>initial[k]&&JSON.stringify(initial[k])!==JSON.stringify(c[k]))
+  if(blocked(current)){
+   const corner=handle.dataset.corner||'se'
+   const alternatives=sizing?[splitResize(initial,n,dx,0,corner),splitResize(initial,n,0,dy,corner)]:[]
+   current=alternatives.find(c=>c&&!blocked(c))||initial
+  }
   wall.classList.toggle('splitting',sizing)
   if(sizing)outline();else paintTiles(current)
  }
@@ -139,7 +147,7 @@ function changeTile(e,n,handle,sizing){
   if(!current)return
   if(ev.type==='pointerup'){
    if(!pref.freeLayout)toast('Free layout · Choose Restore grid to reset')
-   pref.freeLayout=current;save()
+   window.markLayout?.();pref.primary='';pref.freeLayout=current;save()
   }
   resize()
  }
@@ -166,7 +174,7 @@ function setup(){
   const sizer=el('span','tileSizer')
   sizer.title='Drag to resize · Double-click to restore grid'
   sizer.onpointerdown=e=>changeTile(e,n,sizer,true)
-  sizer.ondblclick=()=>{pref.freeLayout=null;layout();save()}
+  sizer.ondblclick=()=>{window.markLayout?.();pref.primary='';pref.locks=[];pref.freeLayout=null;layout();save()}
   r.card.append(sizer)
   for(const corner of ['nw','ne','sw']){
    const grip=sizer.cloneNode()
@@ -176,7 +184,7 @@ function setup(){
    r.card.append(grip)
   }
   name.onpointerdown=e=>{
-   if(pref.freeLayout)return changeTile(e,n,name,false)
+   if(pref.freeLayout||pref.primary||e.shiftKey||window.freeShift)return changeTile(e,n,name,false)
    if(focus||e.button||!e.isPrimary||document.fullscreenElement||rooms.size<2)return
    const cards=[...rooms.values()].map(item=>item.card),from=cards.indexOf(r.card)
    const ghost=el('div','streamGhost'),caption=el('div','row'),position=el('small')
@@ -184,7 +192,7 @@ function setup(){
    ghost.style.setProperty('--shot',r.card.querySelector('.bar').style.getPropertyValue('--scene'))
    caption.append(r.card.querySelector('.avatar').cloneNode(true),n.startsWith('yt:')?ytTitle(n):n,position)
    ghost.append(caption)
-   let points,scroll,auto,x,y,index=-1,order,snap=null
+   let previousScroll,points,scroll,auto,x,y,index=-1,order,snap=null
    const grid=wall.dropGrid,first=cards.length-grid.offsets.length
    const guide=el('div','dropGuide')
    guide.setAttribute('aria-hidden','true')
@@ -194,13 +202,14 @@ function setup(){
     const width=points[0].width,step=(width+16)/2
     const small=points[first],left=points[0].left+(width-small.width)/2
     const end=2*(grid.cols-1)
-    const pick=Math.max(0,Math.min(end,Math.round((x-left-small.width/2)/step)))
+    let pick=Math.max(0,Math.min(end,Math.round((x-left-small.width/2)/step)))
+    if(snap&&Math.abs(x-(left+small.width/2+snap.pick*step))<step/2+10)pick=snap.pick
     // Keep siblings in place where possible. Push only those that would overlap.
     let best
     for(let i=0;i<count;i++){
      if(pick<i*2||pick>end-(count-1-i)*2)continue
      const slots=grid.offsets.slice()
-     slots.splice(from>=first?from-first:0,1)
+     slots.splice(from>=first?from-first:i,1)
      slots.splice(i,0,pick)
      for(let j=i-1;j>=0;j--)slots[j]=Math.min(slots[j],slots[j+1]-2)
      for(let j=i+1;j<count;j++)slots[j]=Math.max(slots[j],slots[j-1]+2)
@@ -227,25 +236,31 @@ function setup(){
     })
     const next=snapRow(rowY,b)
     if(next)target=next.target
-    else guide.hidden=true
+    else{
+     // Use the original rectangles and a small dead zone across gutters.
+     if(index>=0&&!snap){
+      const a=points[index]
+      if(x>=a.left-13&&x<=a.right+13&&rowY>=a.top-13&&rowY<=a.bottom+13)target=index
+     }
+     const z=points[target],top=z.top+scroll-wall.scrollTop
+     Object.assign(guide.style,{left:z.left+'px',top:top+'px',width:z.width+'px',height:z.height+'px',
+      clipPath:'inset('+Math.max(0,b.top-top)+'px 0 '+Math.max(0,top+z.height-b.bottom)+'px 0 round 16px)'})
+     guide.hidden=target===from
+    }
     if(index===target&&next?.pick===snap?.pick)return
-    snap=next
-    index=target
-    position.textContent=(index+1)+' / '+cards.length
-    if(snap)position.textContent=snap.pick===0?'Left':snap.pick===snap.end?'Right':snap.pick===snap.end/2?'Center':'Snap'
+    snap=next;index=target
+    position.textContent=index===from?'Move':'Swap · '+(index+1)
+    if(snap&&from>=first)position.textContent=snap.pick===0?'Left':snap.pick===snap.end?'Right':snap.pick===snap.end/2?'Center':'Snap'
     order=cards.slice()
-    order.splice(from,1);order.splice(index,0,r.card)
-    order.forEach((card,i)=>{
-     const a=points[cards.indexOf(card)],z=points[i]
-     const dest=snap&&i>=first?snap.at(snap.slots[i-first]):z.x
-     card.style.transform='translate('+(dest-a.x)+'px,'+(z.y-a.y)+'px) scale('+z.width/a.width+','+z.height/a.height+')'
-    })
+    if(snap&&from>=first){order.splice(from,1);order.splice(index,0,r.card)}
+    else [order[from],order[index]]=[cards[index],cards[from]]
    }
    function tick(){
     const b=wall.getBoundingClientRect()
-    if(x>=b.left&&x<=b.right){
+    if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom){
      const velocity=Math.max(-17,Math.min(17,Math.max(0,y-b.bottom+44)-Math.max(0,b.top+44-y)))
-     if(velocity){wall.scrollTop+=velocity;preview()}
+     if(velocity)wall.scrollTop+=velocity
+     if(previousScroll!==wall.scrollTop){previousScroll=wall.scrollTop;preview()}
     }
     auto=requestAnimationFrame(tick)
    }
@@ -274,17 +289,19 @@ function setup(){
     nativeHandle=null
     if(!e.native&&name.hasPointerCapture(e.pointerId))name.releasePointerCapture(e.pointerId)
     if(!points)return
+    if(ev.type==="pointerup"){if(Number.isFinite(ev.clientX)){x=ev.clientX;y=ev.clientY}preview()}
     cancelAnimationFrame(auto)
-    const commit=ev.type==='pointerup'&&order&&!ghost.classList.contains('out')&&(index!==from||snap)
+    const commit=ev.type==='pointerup'&&order&&!ghost.classList.contains('out')&&(index!==from||snap?.slots.some((v,i)=>v!==grid.offsets[i]))
     const start=cards.map(c=>c.getBoundingClientRect())
     guide.remove();ghost.remove();wall.classList.remove('sorting');r.card.classList.remove('dragSource')
-    for(let card of cards)card.style.transform=''
-    if(commit&&snap)(pref.rowSlots??={})[grid.key]=snap.slots
-    if(commit)arrange(order.map(c=>c.dataset.n))
+    const keepScroll=wall.scrollTop
+    if(commit)window.markLayout?.();if(commit&&snap)(pref.rowSlots??={})[grid.key]=snap.slots
+    if(commit){arrange(order.map(c=>c.dataset.n));wall.scrollTop=keepScroll}
     if(pref.reduce)return
     // Finish a rapid drop or roll back an interrupted drag from its actual position.
     cards.forEach((c,i)=>{
      let a=start[i],z=c.getBoundingClientRect()
+     if(a.left===z.left&&a.top===z.top)return
      if(!z.width||!z.height)return
      c.animate([{transformOrigin:'0 0',transform:'translate('+(a.x-z.x)+'px,'+(a.y-z.y)+'px) scale('+a.width/z.width+','+a.height/z.height+')',opacity:c===r.card ? .34:1},{transformOrigin:'0 0',transform:'none',opacity:1}],{duration:195,easing:'cubic-bezier(.2,.8,.2,1)'})
     })

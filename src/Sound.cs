@@ -21,7 +21,7 @@ sealed partial class NativeWindow {
    lastRestart=DateTime.UtcNow;
    try{core.Reload();}catch{}
   };
-  soundClock=new Timer{Interval=2200};
+  soundClock=new Timer{Interval=600};
   soundClock.Tick+=delegate{ScanSound(false);};
   soundClock.Start();
   if(recover)core.NavigationCompleted+=delegate{if(recover){recover=false;ReplyMedia(new {recoverRoom=true});}};
@@ -38,7 +38,7 @@ sealed partial class NativeWindow {
    foreach(var proc in env.GetProcessInfos())ids.Add((uint)proc.ProcessId);
    ids.Add((uint)System.Diagnostics.Process.GetCurrentProcess().Id);
    var current=new HashSet<string>();
-   int count=0;float highest=0;
+   int count=0;float highest=0,peak=0;
    using(var devices=new MMDeviceEnumerator()){
     foreach(var device in devices.EnumerateAudioEndPoints(DataFlow.Render,DeviceState.Active)){
      using(device){
@@ -52,6 +52,7 @@ sealed partial class NativeWindow {
          try{session.DisplayName="Relay";session.IconPath=Application.ExecutablePath+",0";}catch{}
         }
         var mixer=session.SimpleAudioVolume;
+        try{if(!mixer.Mute)peak=Math.Max(peak,session.AudioMeterInformation.MasterPeakValue);}catch{}
         if(master.HasValue&&(update||!knownSessions.Contains(key)))mixer.Volume=master.Value;
         highest=Math.Max(highest,mixer.Volume);count++;
        }
@@ -61,7 +62,7 @@ sealed partial class NativeWindow {
    }
    knownSessions=current;
    if(count>0)master=highest;
-   ReplyMedia(new {soundSessions=count,masterLevel=master.HasValue?(int)Math.Round(master.Value*100):-1});
+   ReplyMedia(new {roomPeak=peak,soundSessions=count,masterLevel=master.HasValue?(int)Math.Round(master.Value*100):-1});
   }catch(Exception){if(!IsDisposed)try{ReplyMedia(new {soundSessions=-1});}catch{}}
  }
 }

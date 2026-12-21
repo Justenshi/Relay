@@ -46,7 +46,7 @@ await a.finished;a.cancel()
 }
 async function panel(which){
 if(moving||drag)return
-moving=true;handle.hidden=true
+if(chat.classList.contains('suggesting')&&which!=='chat')window.dismissNext?.();moving=true;handle.hidden=true
 let target=which==='chat'?chat:aside,old=!chat.hidden?chat:!aside.hidden?aside:null
 let changing=target===aside&&old===aside&&which!==lastPanel
 lastPanel=which

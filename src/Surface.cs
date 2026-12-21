@@ -84,7 +84,7 @@ partial class RelaySurface {
    try{
     var local=view.PointToClient(pt);
     int x=(int)Math.Round(local.X/scale),y=(int)Math.Round(local.Y/scale);
-    view.CoreWebView2.PostWebMessageAsJson("{\"kind\":\"tileDrag\",\"phase\":\""+phase+"\",\"x\":"+x+",\"y\":"+y+"}");
+    view.CoreWebView2.PostWebMessageAsJson("{\"kind\":\"tileDrag\",\"phase\":\""+phase+"\",\"x\":"+x+",\"y\":"+y+",\"shift\":"+(GetAsyncKeyState(0x10)<0?"true":"false")+"}");
    }catch(InvalidOperationException){}
   };
   Action<bool> finish=cancel=>{

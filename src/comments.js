@@ -6,7 +6,7 @@ pane.innerHTML='<div class="commentHead"><select aria-label="Video comments"></s
 const [twTab,ytTab]=tabs.children,[refresh,more]=pane.querySelectorAll('button'),pick=pane.querySelector('select'),filter=pane.querySelector('input'),list=pane.querySelector('.commentList'),note=pane.querySelector('small')
 let offset=0;const replyCards=new Map(),votes=new Map();let current='',reading=false,request=0,loaded='',busy=false,seen=new Set(),timeout
 const live=()=>pref.ytDetails?.[current]?.live
-const active=()=>reading&&!chat.hidden&&rooms.has(current)
+const active=()=>!chat.classList.contains('suggesting')&&reading&&!chat.hidden&&rooms.has(current)
 const choices=el('div','videoChoices'),foldVideo=el('button','videoFold'),stage=el('div','liveStage')
 foldVideo.onclick=()=>{choices.hidden=!choices.hidden;foldVideo.setAttribute('aria-expanded',String(!choices.hidden))}
 pick.hidden=true;pick.before(foldVideo);pane.querySelector('.commentHead').after(choices);pane.append(stage)

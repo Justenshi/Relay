@@ -49,7 +49,7 @@ window.glassTone=()=>{
  let source=document.body.dataset.platform
  n=mode==='watch'?(key.startsWith('yt:')?6:key.startsWith('tt:')?7:5):source==='youtube'?6:source==='tiktok'?7:5
  }
- document.documentElement.style.setProperty('--cg',colors[n]||colors[9])
+ document.documentElement.style.setProperty('--cg',pref.accent|| (n===10?'220,220,225':colors[n]||colors[9]))
 }
 new MutationObserver(glassTone).observe(document.body,{attributes:true,attributeFilter:['data-platform','data-skin']})
 glassTone()

@@ -1,5 +1,6 @@
 const groups={
 Performance:[
+['adaptive','Adaptive performance','Reduce effects and lower background Twitch quality under sustained load.'],
 ['eco','Eco mode','Reduce visual effects and idle monitoring. Keep stream quality unchanged.'],
 ['background','Lower quality outside focus','Optional. Limit other streams to 360p during focus or fullscreen. Restore their quality when you return to the grid.'],
 ['cap','Active player limit','Extra streams stay as previews. Click one to give it priority.',{0:'Unlimited',1:'1 player',2:'2 players',3:'3 players',4:'4 players',6:'6 players',8:'8 players'}],
@@ -8,6 +9,10 @@ Performance:[
 ['meter','Resource monitor','Show video FPS and Windows usage in the footer.'],
 ['interval','Sample interval','Longer intervals reduce monitoring overhead.',{2:'2 seconds',5:'5 seconds',10:'10 seconds'}]],
 Playback:[
+['normalize','Volume normalization','Reduce loud peaks across room players. Never boosts above your chosen volume.'],
+['peek','Twitch live previews','Hover a live thumbnail for a muted preview.'],
+['memory','Layout memory','Recall arrangements for up to 20 channel groups.'],
+['recentEnabled','Recently watched','Store up to 40 room entries on this PC.'],
 ['followAlerts','Followed channels going live','Check Twitch every two minutes while Relay is open. Connect Twitch to receive alerts.'],
 ['liveAlerts','Favorite live alerts','Notify me when a starred channel goes live while Relay is running. Status checks use IVR every two minutes.'],
 ['restore','Restore channels on launch','Reopen the previous room automatically.'],
@@ -16,16 +21,19 @@ Playback:[
 ['solo','One audible channel','Unmuting from the channel bar silences the other players.'],
 ['wheel','Scroll to adjust volume','Use the mouse wheel over a speaker button.'],
 ['follow','Chat follows focus','Switch the open chat when you focus a stream.']],
+Motion:[['motion','Motion level','Control transitions and visual effects.',{0:'Off',1:'Reduced',2:'Balanced',3:'Cinematic'}]],
 Appearance:[
+['lightCast','Ambient lighting','Use colors from the active preview image when available.'],
+['minimal','Minimal mode','Compact navigation with icon labels on hover.'],
+['scale','Interface scale','Adjust controls and text.',{90:'Compact',100:'Standard',110:'Large'}],
 ['liveTint','Live frosted stream controls','Tint and blur the moving video behind each control bar.'],
 ['hideBars','Auto-hide stream controls','Hover at the lower edge of a stream to reveal its controls.'],
 ['ambient','Ambient glow','Soft light around the audible video or focused player.'],
 ['depth','Raised glass buttons','Switch off for flat controls and a simpler search bar.'],
-['skin','Color theme','Change the wallpaper, glass and accents.',{0:'Chrome',1:'Black cherry',2:'Polar night',3:'Jade mist',4:'Afterglow',5:'Twitch',6:'YouTube',7:'TikTok',8:'Auto · platform',9:'Compact Glass'}],
+['skin','Color theme','Change the wallpaper, glass and accents.',{0:'Chrome',1:'Black cherry',2:'Polar night',3:'Jade mist',4:'Afterglow',5:'Twitch',6:'YouTube',7:'TikTok',8:'Auto · platform',9:'Compact Glass',10:'OLED Black'}],
 ['art','Glass theme','Show the Relay wallpaper and translucent panels.'],
 ['glass','Frosted controls','Tint each control bar with the channel preview.'],
 ['wordmark','Relay lettering','Adjust the opacity on the empty room background.',{0:'Hidden',30:'30%',65:'65%',85:'85%',100:'100%'}],
-['reduce','Reduce motion','Skip panel slides and entrance animations.'],
 ['edge','Sidebar edge handle','Reveal a handle on hover to reopen the last sidebar.'],
 ['shortcuts','Keyboard shortcuts','Use / for search, M for mute and Esc to exit focus.'],
 ['cols','Grid columns','Auto fits the layout to the number of streams.',{0:'Auto',1:'One',2:'Two',3:'Three',4:'Four'}]],
@@ -40,7 +48,7 @@ groups.Updates=[
 ['autoFetch','Download automatically','Download verified updates in the background.'],
 ['onExit','Install when closing','Install a downloaded update on normal exit without reopening Relay.'],
 ['betaBuild','Include beta releases','Try newer preview builds. Returning to stable never downgrades Relay.']]
-const defaults={liveTint:true,skin:9,autoCheck:false,autoFetch:false,onExit:false,betaBuild:false,hideBars:true,background:false,liveAlerts:false,presets:[],cap:0,quality:0,sleep:false,meter:true,interval:2,restore:true,startPaused:false,volume:60,art:true,depth:true,wordmark:65,solo:false,wheel:true,follow:true,glass:true,edge:true,shortcuts:true,automatic:true,alerts:true,paid:true}
+const defaults={motion:pref.reduce?1:2,scale:100,glassLevel:55,wallBlur:12,wallDim:55,memory:true,recentEnabled:true,peek:true,adaptive:true,liveTint:true,skin:9,autoCheck:false,autoFetch:false,onExit:false,betaBuild:false,hideBars:false,background:false,liveAlerts:false,presets:[],cap:0,quality:0,sleep:false,meter:true,interval:2,restore:true,startPaused:false,volume:60,art:true,depth:true,wordmark:65,solo:false,wheel:true,follow:true,glass:true,edge:true,shortcuts:true,automatic:true,alerts:true,paid:true}
 defaults.followAlerts=true;defaults.dropAlerts=true
 for(let [k,v] of Object.entries(defaults))pref[k]??=v
 if(!pref.continuousV1)Object.assign(pref,{continuousV1:true,eco:false,cap:0,sleep:false})
@@ -57,6 +65,7 @@ permitted=new Set(eligible.sort((a,b)=>score(b)-score(a)).slice(0,limit))
 }
 function backgroundStream(r){
  const active=document.fullscreenElement?.dataset.n||focus
+ if(window.busyRoom&&rooms.size>1&&r.n!==(active||pref.primary||[...rooms.values()].find(x=>!x.silent)?.n||rooms.keys().next().value))return true
  return !!(pref.background&&active&&active!==r.n)
 }
 function updateQuality(){
@@ -89,17 +98,23 @@ if(list){for(let [v,s] of Object.entries(list))c.add(new Option(s,v));c.value=pr
 else {c.type='checkbox';c.checked=pref[key]}
 label.append(c);$('#options').append(label)
 c.onchange=()=>{
-pref[key]=list?Number(c.value):c.checked;save()
-if(key==='cols'){pref.freeLayout=null;save()}
+pref[key]=list?Number(c.value):c.checked
+if(key==='motion')pref.reduce=pref.motion<2
+if(key==='adaptive')startMonitor()
+if(key==='recentEnabled'&&!pref[key])pref.recent=[]
+if(key==='memory'&&!pref[key])pref.layouts=[]
+if(key==='peek'&&!pref[key])window.stopLivePeek?.()
+save()
+if(key==='cols'){pref.primary="";pref.locks=[];pref.freeLayout=null;save()}
 if(key==='quality')for(let r of rooms.values()){r.restoreQuality=null;prefer(r)}
 if(key==='liveAlerts'||key==='followAlerts')window.restartAlerts()
-if(page==='Updates'){window.updatePref?.(key);return;}if(key==='eco')startMonitor()
+if(key==='eco')startMonitor()
 if(key==='paid'){if(!pref.paid&&tab==='subs')$('#free').click();if(pref.paid)refresh();render()}
 if(key==='automatic'&&pref.automatic)refresh()
 if(key==='meter'||key==='interval')startMonitor()
 edgeState();layout()
 }}
-let area=$('#actions');if(page==='Updates')window.updatePane?.()
+if(page==='Appearance')window.appearanceExtras?.();let area=$('#actions');if(page==='Updates')window.updatePane?.()
 if(page==='Performance'){area.innerHTML='<button class=box id=low>Save power at current quality</button><button id=detail>View usage</button>'
 $('#low').onclick=()=>{Object.assign(pref,{eco:true,sleep:false,cap:0,background:false,interval:5});save();layout();startMonitor();configure()}
 $('#detail').onclick=()=>{if(!pref.meter){pref.meter=true;save();startMonitor()}showMonitor()}}
@@ -116,6 +131,7 @@ if(page==='Playback'){
 }
 $('#settings').onclick=()=>configure()
 document.addEventListener('visibilitychange',()=>{if(pref.sleep)layout()})
+
 
 
 
