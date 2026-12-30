@@ -7,7 +7,7 @@
 
 ![Relay Watch room with four streams, playback controls and the chat panel](screenshots/room-170.jpg)
 
-[Arrange streams](#arrange-streams) · [Twitch](#twitch) · [YouTube](#youtube) · [TikTok](#tiktok) · [Audio](#audio) · [Appearance](#appearance) · [Help](#help)
+[Arrange streams](#arrange-streams) · [Pop-out while gaming](#pop-out-while-gaming) · [Twitch](#twitch) · [YouTube](#youtube) · [TikTok](#tiktok) · [Audio](#audio) · [Appearance](#appearance) · [Help](#help)
 
 ## Quick start
 
@@ -19,14 +19,56 @@
 
 ## Arrange streams
 
-| Choose a layout | Preview a move |
-| --- | --- |
-| ![Open layout menu](screenshots/layout-170.jpg) | ![A floating preview over the destination stream](screenshots/drag-170.jpg) |
-| Use **Auto** to fit the room or pick a column count. Scroll for extra rows. | Drag a stream by its name. The outline shows the destination. Release to swap or press **Esc** to cancel. |
+Open the **grid button** beside **Mute all** in the Watch room. It shows **Auto**, the current column count or **Free**. Choose **Auto fit** to let Relay arrange the room as you resize the window.
 
-- **Free layout** lets you place and resize tiles. Hold **Shift** while dragging for free placement. Use **Ctrl+Z** to undo.
-- Open a tile’s **…** menu to lock its size or pin a primary stream. Choose **Restore grid** to return to columns.
-- **Pop-out** keeps a stream above other windows. Hold **Ctrl** and drag to move it. Release **Ctrl** to click through to the app underneath.
+| Where to find it | Layout settings |
+| --- | --- |
+| ![Watch room with the grid menu open](screenshots/layout-170.jpg) | ![Auto fit, one to four columns and Free layout](screenshots/columns-menu.png) |
+
+**A column count is greyed out?** Widen Relay or collapse the side panel to make room. The same four streams are shown below. Select any screenshot for a larger view.
+
+| 1 column · Scroll vertically | 2 columns · Four streams in a grid |
+| --- | --- |
+| ![One wide stream with more below](screenshots/columns-1.jpg) | ![Two rows of two streams](screenshots/columns-2.jpg) |
+| **3 columns · One stream on the next row** | **4 columns · One wide row** |
+| ![Three streams above a centered fourth stream](screenshots/columns-3.jpg) | ![Four streams side by side](screenshots/columns-4.jpg) |
+
+### Preview a move
+
+| Fixed columns | Free layout |
+| --- | --- |
+| ![Floating preview over the destination tile](screenshots/drag-170.jpg) | ![Free layout showing placement guides while dragging](screenshots/columns-free.jpg) |
+| Drag a stream by its name. Release over another tile to swap them. | Choose **Free layout** to move tiles and resize them from the corners. Hold **Shift** while dragging to bypass snapping. |
+
+Press **Esc** to cancel a drag or **Ctrl+Z** to undo a change. Open a tile’s **…** menu to lock its size or pin a primary stream. Choose **Restore grid** to return to columns.
+
+## Pop-out while gaming
+
+**Release Ctrl to lock the player in place.** Clicks pass through the video to the game or desktop underneath. Hold **Ctrl** again whenever you want to move the window or use its controls.
+
+1. On a Twitch or YouTube tile, select **Pop out**. Look for the two overlapping rectangles highlighted below, just left of fullscreen.
+
+   ![Stream toolbar with the Pop out button highlighted](screenshots/pop-button.png)
+
+2. Hold **Ctrl** and drag the video to a corner away from your game’s map or controls. Drag an edge or corner while holding **Ctrl** to resize it.
+3. Keep **Ctrl** held to adjust **Window opacity**. Release it to hide the controls and return to click-through mode.
+
+| While holding Ctrl | In the Watch room |
+| --- | --- |
+| ![Pop-out showing the Ctrl hint, opacity slider, return arrow and close button](screenshots/pop-ctrl.png) | ![Original tile marked Playing in pop-out](screenshots/pop-room.jpg) |
+| Use **↙** to bring Relay forward and return the stream. **×** closes the floating window. | Playback moves to the pop-out so the same stream does not play twice. You can minimize Relay and keep watching. |
+
+### How much of the game stays visible?
+
+| 100% opacity | 55% opacity |
+| --- | --- |
+| ![Opaque player over a racing game](screenshots/gaming-100.jpg) | ![The track is visible through the translucent player](screenshots/gaming-55.jpg) |
+| The video covers the game underneath. | The track shows through the video. Try this as a starting point and adjust between **20% and 100%**. |
+
+Opacity changes what you see. **Ctrl** controls which window receives your clicks, even at 100% opacity. If your game uses Ctrl for crouching, clicks over the player can interact with Relay while you hold that key. If the overlay disappears in exclusive fullscreen, try borderless windowed mode.
+
+*The gaming examples use Relay’s pop-out controls over a simulated game scene.*
+
 
 ## Twitch
 
