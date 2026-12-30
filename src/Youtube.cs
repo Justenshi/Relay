@@ -109,6 +109,8 @@ sealed partial class NativeWindow {
  Controls.Add(youtubeView);youtubeView.SendToBack();youtubeView.CoreWebView2InitializationCompleted+=(sender,args)=>{if(args.IsSuccess)((WebView2)sender).CoreWebView2.IsMuted=true;};
  await youtubeView.EnsureCoreWebView2Async(env);if(generation!=youtubeGeneration)return;
  youtubeView.CoreWebView2.Settings.IsWebMessageEnabled=false;
+ youtubeView.CoreWebView2.NavigationStarting+=(s,e)=>{if(!YtOrigin(e.Uri))e.Cancel=true;};
+ youtubeView.CoreWebView2.DownloadStarting+=(s,e)=>{e.Cancel=true;};
  youtubeView.CoreWebView2.Settings.AreDevToolsEnabled=false;
  youtubeView.CoreWebView2.NewWindowRequested+=(s,e)=>{e.Handled=true;};
  }

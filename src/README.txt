@@ -1,4 +1,11 @@
-Relay 1.6.1 · Watch room improvements
+Relay 1.7.0 · Watch room and appearance
+
+• Drag a stream to preview its destination. Players stay in place until you drop. Press Esc to cancel or Ctrl+Z to undo.
+• Choose a custom color, gradient or wallpaper. Theme changes preserve your custom accent and background.
+• Ambient light blends through the Watch room, including in Eco mode. Dark glass keeps controls legible on bright images.
+• Adaptive performance simplifies effects under load without lowering your chosen video quality.
+• Find saved and time-sensitive campaigns with the Drops assistant. Review progress in My Drops when available.
+• Pop-outs now show Ctrl-drag guidance and retry playback. Discover preloads topic lists for connected accounts.
 
 • Fixed columns use the full available width. Scroll down for additional rows.
 • Drag onto another stream to swap just those two. An outline shows the drop location.

@@ -123,7 +123,7 @@ if(r.n.startsWith('tt:')){r.player=window.tikPlayer(r);r.ready=true;applyMix(r);
 let p=r.player=new Twitch.Player(mount.id,{channel:r.n,parent:[location.hostname],width:'100%',height:'100%',autoplay:true,muted:true})
 for(const [key,event] of [['PLAYBACK_BLOCKED','blocked'],['OFFLINE','offline'],['ONLINE','online']]){
  if(Twitch.Player[key])p.addEventListener(Twitch.Player[key],()=>{if(r.player!==p)return
-  window.devPlayerEvent?.(r,event,0)
+
   if(event==='offline'){r.offline=true;r.startId++;r.started=false}
   if(event==='online'){const wasOffline=r.offline;r.offline=false;if(wasOffline&&mayResume(r))requestStart(r)}
   if(event==='blocked'){r.blocked=true;r.started=false}})
@@ -377,13 +377,13 @@ function pickGrid(){
   if(b.disabled)b.title='Widen the room to fit more columns'
   b.onclick=()=>{
    const before=new Map()
-   if(!pref.reduce&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   if(!pref.reduce&&!window.busyRoom&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
     for(let {card} of rooms.values())before.set(card,card.getBoundingClientRect())
    window.markLayout?.();pref.primary='';pref.locks=[];gridMenu.hidePopover();focus='';delete pref.freeLayout;pref.cols=n;layout();wall.scrollTop=0;save();gridButton.focus()
    for(let [card,a] of before){
     const z=card.getBoundingClientRect()
     if(!z.width||!z.height||z.top>innerHeight)continue
-    card.animate([{transformOrigin:'0 0',transform:'translate('+(a.x-z.x)+'px,'+(a.y-z.y)+'px) scale('+a.width/z.width+','+a.height/z.height+')'},{transformOrigin:'0 0',transform:'none'}],{duration:225,easing:'cubic-bezier(.2,.8,.2,1)'})
+    window.relayAnimate?.(card,[{transformOrigin:'0 0',transform:'translate('+(a.x-z.x)+'px,'+(a.y-z.y)+'px) scale('+a.width/z.width+','+a.height/z.height+')'},{transformOrigin:'0 0',transform:'none'}],relayTiming(225))
    }
   }
   gridMenu.append(b)
@@ -427,7 +427,7 @@ layout()
 $('#back').onclick=()=>switchChannel(-1)
 $('#forward').onclick=()=>switchChannel(1)
 $('#overview').onclick=()=>switchChannel(0)
-function layout(){window.restoreArrangement?.();window.styleRoom?.();window.glassTone?.();
+function layout(){window.syncMediaBounds?.();window.restoreArrangement?.();window.styleRoom?.();window.glassTone?.();
 wall.classList.toggle('liveTint',!!pref.liveTint);wall.classList.toggle('hideBars',pref.hideBars);wall.classList.toggle('ambient',!!pref.ambient)
 document.body.classList.toggle('basic',!pref.depth)
 $('#back').disabled=$('#forward').disabled=rooms.size<2

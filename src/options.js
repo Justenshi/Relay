@@ -1,12 +1,12 @@
 const groups={
 Performance:[
-['adaptive','Adaptive performance','Reduce effects and lower background Twitch quality under sustained load.'],
+['adaptive','Adaptive performance','Simplify glass and motion under sustained load. Keeps your video quality setting.'],
 ['eco','Eco mode','Reduce visual effects and idle monitoring. Keep stream quality unchanged.'],
 ['background','Lower quality outside focus','Optional. Limit other streams to 360p during focus or fullscreen. Restore their quality when you return to the grid.'],
 ['cap','Active player limit','Extra streams stay as previews. Click one to give it priority.',{0:'Unlimited',1:'1 player',2:'2 players',3:'3 players',4:'4 players',6:'6 players',8:'8 players'}],
 ['quality','Preferred video quality','Use the nearest available lower resolution when possible.',{0:'Twitch Auto',160:'160p',360:'360p',480:'480p',720:'720p',1080:'1080p'}],
 ['sleep','Pause when minimized','Unload videos and chat while the window is hidden.'],
-['meter','Resource monitor','Show video FPS and Windows usage in the footer.'],
+['meter','Resource monitor','Show a shortcut to resource usage and video FPS.'],
 ['interval','Sample interval','Longer intervals reduce monitoring overhead.',{2:'2 seconds',5:'5 seconds',10:'10 seconds'}]],
 Playback:[
 ['normalize','Volume normalization','Reduce loud peaks across room players. Never boosts above your chosen volume.'],
@@ -30,7 +30,7 @@ Appearance:[
 ['hideBars','Auto-hide stream controls','Hover at the lower edge of a stream to reveal its controls.'],
 ['ambient','Ambient glow','Soft light around the audible video or focused player.'],
 ['depth','Raised glass buttons','Switch off for flat controls and a simpler search bar.'],
-['skin','Color theme','Change the wallpaper, glass and accents.',{0:'Chrome',1:'Black cherry',2:'Polar night',3:'Jade mist',4:'Afterglow',5:'Twitch',6:'YouTube',7:'TikTok',8:'Auto · platform',9:'Compact Glass',10:'OLED Black'}],
+['skin','Color theme','Sets default colors. Custom accents and backgrounds take priority.',{0:'Chrome',1:'Black cherry',2:'Polar night',3:'Jade mist',4:'Afterglow',5:'Twitch',6:'YouTube',7:'TikTok',8:'Auto · platform',9:'Compact Glass',10:'OLED Black'}],
 ['art','Glass theme','Show the Relay wallpaper and translucent panels.'],
 ['glass','Frosted controls','Tint each control bar with the channel preview.'],
 ['wordmark','Relay lettering','Adjust the opacity on the empty room background.',{0:'Hidden',30:'30%',65:'65%',85:'85%',100:'100%'}],
@@ -48,7 +48,7 @@ groups.Updates=[
 ['autoFetch','Download automatically','Download verified updates in the background.'],
 ['onExit','Install when closing','Install a downloaded update on normal exit without reopening Relay.'],
 ['betaBuild','Include beta releases','Try newer preview builds. Returning to stable never downgrades Relay.']]
-const defaults={motion:pref.reduce?1:2,scale:100,glassLevel:55,wallBlur:12,wallDim:55,memory:true,recentEnabled:true,peek:true,adaptive:true,liveTint:true,skin:9,autoCheck:false,autoFetch:false,onExit:false,betaBuild:false,hideBars:false,background:false,liveAlerts:false,presets:[],cap:0,quality:0,sleep:false,meter:true,interval:2,restore:true,startPaused:false,volume:60,art:true,depth:true,wordmark:65,solo:false,wheel:true,follow:true,glass:true,edge:true,shortcuts:true,automatic:true,alerts:true,paid:true}
+const defaults={motion:pref.reduce?1:2,scale:100,glassLevel:55,wallBlur:12,wallDim:55,memory:true,recentEnabled:true,peek:true,adaptive:true,liveTint:true,skin:9,autoCheck:true,autoFetch:false,onExit:false,betaBuild:false,hideBars:false,background:false,liveAlerts:false,presets:[],cap:0,quality:0,sleep:false,meter:true,interval:2,restore:true,startPaused:false,volume:60,art:true,depth:true,wordmark:65,solo:false,wheel:true,follow:true,glass:true,edge:true,shortcuts:true,automatic:true,alerts:true,paid:true}
 defaults.followAlerts=true;defaults.dropAlerts=true
 for(let [k,v] of Object.entries(defaults))pref[k]??=v
 if(!pref.continuousV1)Object.assign(pref,{continuousV1:true,eco:false,cap:0,sleep:false})
@@ -112,7 +112,7 @@ if(key==='eco')startMonitor()
 if(key==='paid'){if(!pref.paid&&tab==='subs')$('#free').click();if(pref.paid)refresh();render()}
 if(key==='automatic'&&pref.automatic)refresh()
 if(key==='meter'||key==='interval')startMonitor()
-edgeState();layout()
+edgeState();layout();if(key==='skin'){glassTone();window.syncBackground?.()}
 }}
 if(page==='Appearance')window.appearanceExtras?.();let area=$('#actions');if(page==='Updates')window.updatePane?.()
 if(page==='Performance'){area.innerHTML='<button class=box id=low>Save power at current quality</button><button id=detail>View usage</button>'

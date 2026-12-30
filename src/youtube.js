@@ -228,7 +228,7 @@ function renderCard(x){
  const shelf=x.live?'Live now':history[n]?'Continue watching':/minute|hour|today|timme|timmar|minut|idag/i.test(x.published||x.meta||x.time||'')?'New':'Recommended'
  const target=last===':home'&&isVideo(n)&&!x.short?[...$('#ytList').children].find(y=>y.dataset.shelf===shelf):null
  ;(target||$('#ytList')).append(card)
- if(isVideo(n)&&!x.short){window.relayVideos??=new Map;window.relayVideos.set(n,x)}
+ if(isVideo(n)&&!x.short){window.relayVideos??=new Map;if(relayVideos.size>=400)for(const id of relayVideos.keys()){if(!rooms.has(id)){relayVideos.delete(id);break}}window.relayVideos.set(n,x)}
  if(playlist){
  thumb.title='Browse playlist';thumb.onclick=()=>open(':'+x.id)
 

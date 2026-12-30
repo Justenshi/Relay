@@ -35,7 +35,7 @@ article{border-radius:19px}
 article.audio{box-shadow:0 0 0 1px var(--a)}
 dialog{background:linear-gradient(135deg,#ffffff0d,transparent),#1d1d1ded;border-radius:26px;border:1px solid #ffffff42;backdrop-filter:blur(30px)}
 dialog::backdrop{background:#0808085c;backdrop-filter:blur(9px)}
-.setting select,.setting input:not(:checked),#suggest,#toast{background:#373737}
+.setting select,.setting input[type=checkbox]:not(:checked),#suggest,#toast{background:#373737}
 .setting select{border-color:var(--line)}
 .meter{color:#d5d5d5}
 .meter b{color:#fff}
@@ -68,9 +68,9 @@ input::placeholder,.meter,footer,.meter b{color:#eaeaea}
 .meter span:first-child b{color:#d5d5d5}
 .box,.count,.tw,.field,aside .field,.inventory,#side,#settings{background-color:#1b1b1b73;color:#f9f9f9}
 .tabs,#usage{background:#0f0f0f66}
-#suggest,dialog,#toast,.setting select,.setting input:not(:checked){background-color:#262626}
+#suggest,dialog,#toast,.setting select,.setting input[type=checkbox]:not(:checked){background-color:#262626}
 dialog{background:linear-gradient(135deg,#494949a8,#151515cc),#181818c9}
-.setting input:checked:before{background:#272727}
+.setting input[type=checkbox]:checked:before{background:#272727}
 .pull span{background:#2e2e2eed;border-color:#cccccc88}
 .flat{background:#181818!important}
 .flat main:before{display:none}

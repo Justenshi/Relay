@@ -36,7 +36,7 @@
     range.onchange=save;card.insertBefore(row,thumb.nextSibling);a.slider=row
     thumb.style.visibility='hidden'
     const close=document.createElement('button')
-    close.type='button';close.className='ytPreviewClose';close.textContent='×';close.setAttribute('aria-label','Close video preview')
+    close.type='button';close.className='ytPreviewClose';close.innerHTML=I('x');close.setAttribute('aria-label','Close video preview')
     close.onclick=e=>{e.stopPropagation();stop();thumb.focus()}
     layer.append(close)
    }
@@ -48,7 +48,7 @@
       onError:()=>{if(active===a){stop();if(pinned)toast('This video cannot be previewed here.')}}}})
    }).catch(()=>{if(active===a)stop()})
   }
-  thumb.addEventListener('pointerenter',e=>{if(pref.devHover)return;
+  thumb.addEventListener('pointerenter',e=>{
    if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches||active?.pinned)return
    if(active?.thumb===thumb)return
    stop()

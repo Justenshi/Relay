@@ -3,7 +3,7 @@
 Relay uses a C# desktop host and a JavaScript, HTML and CSS interface rendered by Edge WebView2.
 
 ## Local build
-Open PowerShell at the repository root and run `cd src` before following these steps. This is the Relay 1.6.1 desktop source.
+Open PowerShell at the repository root and run `cd src` before following these steps. This is the Relay 1.7.0 desktop source.
 
 Use Windows x64, .NET Framework 4.8, Edge WebView2 Runtime, Node.js and PowerShell. Use a dedicated checkout with an empty sibling outputs folder.
 

@@ -1,8 +1,16 @@
-body{--speed:260ms;isolation:isolate}
-body[data-motion="3"]{--speed:490ms}
+body{isolation:isolate}
+
 body[data-motion="0"] *,body[data-motion="0"] *::before,body[data-motion="0"] *::after,body.pressure *,body.pressure *::after,body[data-motion="1"] *{animation:none!important;transition:none!important}
 #roomPaper,#roomBackdrop{position:fixed;inset:-4%;pointer-events:none;background:center/cover;z-index:-1}
-#roomBackdrop{filter:blur(75px) saturate(160%);opacity:.28;transition:background-image 1s}
+#roomBackdrop{opacity:0;overflow:hidden}
+#roomBackdrop.lit{opacity:.34}
+body[data-backdrop=wallpaper] #roomBackdrop.lit{opacity:.13}
+body:is([data-backdrop=color],[data-backdrop=gradient]) #roomBackdrop.lit{opacity:.19}
+#roomBackdrop canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#roomBackdrop canvas.visible{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce,.pressure) #roomBackdrop canvas{transition:opacity 850ms ease-in-out}
+}
 body.oled:has(#compactDock),body.oled #directory,body.oled #chat,body.oled header,body.oled main>section>nav{background:#000!important}
 .oled #roomBackdrop,.oled #roomPaper{display:none}
 body:not(.solid):not(.pressure) :is(header,#chat,main>aside,dialog,#wall.liveTint article>.bar){backdrop-filter:blur(var(--glassBlur)) saturate(135%)!important}
@@ -41,7 +49,13 @@ article.locked .tileSizer{display:none!important}
 .gameArt.missingArt:after{content:attr(data-label);font-size:26px;font-weight:bold}
 #roomMixer{position:relative}
 .levelDot{position:absolute;bottom:2px;left:20%;width:60%;height:2px;background:#88efce;transform:scaleX(var(--level,0));transition:transform .28s}
-#options input[type=file]{width:180px}
+#options input[type=file][hidden]{display:none!important}
+#options .setting input[type=range]{appearance:auto;min-width:0;width:min(42%,220px);height:26px;margin:0;padding:0;cursor:pointer;background:transparent}
+#options .sliderValue{width:48px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:rgb(var(--cg))}
+#options .setting:has(input[type=range]){gap:8px;flex-wrap:wrap}
+#options .setting input[type=color]{appearance:auto;border:1px solid #ffffff36;border-radius:7px;cursor:pointer}
+#options .setting:has(+small)+small{display:block;margin:8px 0 12px;color:#babac4}
+#options .box:disabled{opacity:.5;cursor:default}
 #options input[type=range]{accent-color:rgb(var(--cg))}
 #options input[type=color]{width:48px;height:28px;padding:2px}
 body main>#chat.suggesting:not([hidden]){display:flex!important;flex-direction:column!important}
@@ -57,3 +71,139 @@ body[data-motion="0"] *{scroll-behavior:auto!important}
 body{--accent11:rgb(var(--cg));transition:--accent11 var(--speed),background-color var(--speed)}
 body #sections .liquid{background:var(--accent11)}
 body:not(.oled):not(.flat):has(#compactDock){background:radial-gradient(ellipse at 84% 4%,color-mix(in srgb,var(--accent11) 16%,transparent),transparent 51%),radial-gradient(ellipse at 12% 90%,color-mix(in srgb,var(--accent11) 8%,transparent),transparent 55%),#0e0d12!important}
+/* Dev 13. Shared timing for Relay chrome. Keep embedded video surfaces stationary. */
+body{--quick:150ms;--speed:250ms;--reveal:320ms;--step:24ms;--travel:7px;--ease:cubic-bezier(.22,1,.36,1);--press:cubic-bezier(.2,.8,.25,1.24)}
+body[data-motion="3"]{--speed:350ms;--quick:190ms;--reveal:440ms;--step:36ms;--travel:12px}
+@keyframes relayIn{from{opacity:0;translate:0 var(--travel)}}
+@keyframes relayFade{from{opacity:0}}
+@keyframes relayPop{from{opacity:0;scale:.96;translate:0 -4px}}
+@keyframes relayIcon{from{opacity:0;scale:.65;rotate:-14deg}70%{scale:1.08}}
+@keyframes relayCue{0%,74%,100%{opacity:.42;scale:1 1}83%{opacity:1;scale:1 1.32}91%{opacity:.8;scale:1 1.1}}
+@keyframes relayToast{0%,100%{opacity:0;translate:0 6px}8%,93%{opacity:1;translate:0 0}}
+@keyframes relayBadge{from{opacity:0;scale:.45}60%{scale:1.16}}
+@keyframes relayFocus{from{opacity:.4;scale:.985}}
+@keyframes relayPulse{50%{opacity:.42}}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce,.pressure){
+ & #sections .liquid{width:1px;transform-origin:left center;transition:transform var(--reveal) var(--ease),background-color var(--speed)}
+ & :is(#sections,#compactDock,.ytNav,.browseTabs,.tabs,.topicStrip,#transport,.bar,.drawerTitle,.tileOptions,.dirHead) button{
+  transition:background-color var(--quick),border-color var(--quick),color var(--quick),opacity var(--quick),scale var(--quick) var(--press);
+ }
+ & :is(#compactDock,.ytNav,.tabs,.topicStrip,#transport,.bar,.drawerTitle,.tileOptions,.dirHead) button:enabled:active{scale:.95;transition-duration:80ms}
+ & button>svg{transition:transform var(--speed) var(--press),color var(--quick)}
+ & :is(#sections,.ytNav) button.current>svg,& #compactDock button.on>svg,& .tileOptions button>svg,& button[data-icon]>svg{animation:relayIcon var(--speed) var(--ease)}
+ & :is(.field,header form):focus-within{border-color:rgba(var(--cg),.7);box-shadow:0 0 0 3px rgba(var(--cg),.12)}
+ & :is(.field,header form){transition:box-shadow var(--quick),border-color var(--quick)}
+ & :is(#gridMenu:popover-open,.recentSearch,.cgFilters:not([hidden]),.ytNav){animation:relayPop var(--speed) var(--ease);transform-origin:top left}
+ & #gridMenu:popover-open{transform-origin:top right}
+ & .relayDrawer{transition:opacity var(--quick),transform var(--speed) var(--ease),visibility var(--speed)}
+ & .relayDrawer.shown{transition-duration:var(--speed),var(--reveal),0s}
+ & :is(.drawerShade,.focusShade){animation:relayFade var(--quick) ease-out}
+ & dialog{animation:none;transition:opacity var(--quick),scale var(--speed) var(--ease),display var(--quick) allow-discrete,overlay var(--quick) allow-discrete}
+ & dialog:not([open]){opacity:0;scale:.97;pointer-events:none}
+ & dialog[open]{opacity:1;scale:1}
+ @starting-style{& dialog[open]{opacity:0;scale:.96}}
+ & dialog[open]::backdrop{animation:relayFade var(--quick) ease-out}
+ & :is(#options,.watchNext,#forYouPane,.ytPage,#directory){animation:relayIn var(--speed) var(--ease)}
+ & #directory{animation-name:relayFade}
+ & :is(.tileWrap,.gameCard,.ytCard,.drawerRow,.watchNext>button):nth-child(-n+8){animation:relayIn var(--reveal) var(--ease) backwards;animation-delay:calc(var(--order,0)*var(--step))}
+ & :is(.tileWrap,.gameCard,.ytCard,.drawerRow,.watchNext>button):nth-child(2){--order:1}
+ & :is(.tileWrap,.gameCard,.ytCard,.drawerRow,.watchNext>button):nth-child(3){--order:2}
+ & :is(.tileWrap,.gameCard,.ytCard,.drawerRow,.watchNext>button):nth-child(4){--order:3}
+ & :is(.tileWrap,.gameCard,.ytCard,.drawerRow,.watchNext>button):nth-child(n+5){--order:4}
+ & :is(.gameArt,.poster,.ytThumb) img[data-loaded]{animation:relayFade var(--speed) ease-out}
+ & :is(.gameArt,.poster,.ytThumb):has(img:not([data-loaded])){background-image:none;animation:none}
+ & :is(.gameArt,.poster,.ytThumb):has(img:not([data-loaded])):before{content:'';position:absolute;inset:0;background:#ffffff0d;animation:relayPulse 1.45s ease-in-out infinite;pointer-events:none}
+ & :is(.gameArt,.poster,.ytThumb){position:relative}
+ & :is(.gameCard,.ytThumb):hover img,& .channelTile:hover .poster img{transition:transform var(--reveal) var(--ease);transform:scale(1.035)}
+ & :is(.gameArt,.poster,.ytThumb) img{transition:transform var(--speed) var(--ease)}
+ & .livePeek{animation:relayFade var(--speed) ease-out}
+ & .setting input[type=checkbox]:before{transition:transform var(--speed) var(--press),background-color var(--quick)}
+ & .hasNews:after{animation:relayBadge var(--reveal) var(--ease),relayPulse 2.8s var(--reveal) ease-in-out infinite}
+ & :is(#minChat,#hide,.pull):after{animation:relayCue 5.8s ease-in-out infinite;transition:scale var(--speed) var(--ease),opacity var(--quick)}
+ & :is(#minChat,#hide,.pull):is(:hover,:focus-visible):after{width:4px;height:40px;scale:1.65 1.4;animation:none}
+ & #wall article.spotlight{animation:relayFocus var(--speed) var(--ease)}
+ & #toast:not(:empty){animation:relayToast 3500ms var(--ease) both}
+ & :is(#roomPaper,#roomBackdrop){transition:opacity var(--reveal) var(--ease)}
+}
+}
+body:is([data-motion="0"],.pressure),body:is(.reduce,.pressure) *,body:is(.reduce,.pressure) *::before,body:is(.reduce,.pressure) *::after{transition:none!important;animation:none!important}
+body[data-motion="1"]:not(.pressure) :is(dialog[open],.relayDrawer.shown,#toast:not(:empty),#directory,.watchNext,#gridMenu:popover-open){animation:relayFade 120ms ease-out!important}
+body[data-motion="1"]:not(.pressure) :is(button,.field,.setting input){transition:color 110ms,background-color 110ms,border-color 110ms!important}
+@media(prefers-reduced-motion:reduce){
+ body,body *,body *::before,body *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+body:not(.reduce) :is(#directory,.ytPage){animation:none!important}
+body:not(.reduce) .dropGuide{transition:none}
+.dropGuide:after{content:attr(data-action);position:absolute;left:50%;top:12%;translate:-50% 0;padding:6px 12px;border:1px solid rgba(var(--cg),.55);border-radius:8px;background:#111119e8;color:white;font-size:12px}
+@media(prefers-reduced-motion:no-preference){
+body:not(.reduce,.pressure) .streamGhost{animation:liftGhost 150ms var(--ease)}
+@keyframes liftGhost{from{opacity:.35;scale:.94}to{opacity:1;scale:1}}
+}
+#relayIsland{position:fixed;z-index:25;bottom:12px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:90vw}
+#relayIsland #toast,#relayIsland #islandStats{position:static;transform:none;border:1px solid rgba(var(--cg),.34);border-radius:24px;color:#fafaff;background:linear-gradient(115deg,rgba(var(--cg),.14),transparent),#101016f5;box-shadow:0 4px 14px #0004}
+#relayIsland #toast{padding:10px 18px;font-size:13px;overflow-wrap:anywhere}
+#relayIsland #islandStats{pointer-events:auto;display:flex;align-items:center;gap:7px;padding:6px 12px;font:11px Consolas;white-space:pre}
+#relayIsland #islandStats[hidden],#relayIsland:has(#toast:not(:empty)) #islandStats,body:has(#wall.focused) #relayIsland #islandStats{display:none!important}
+#islandStats :is(b,svg){color:rgb(var(--cg))}
+#islandStats svg{width:15px;height:15px}
+#relayIsland #islandStats:hover{border-color:rgb(var(--cg))}
+#dropCoach:not([hidden]){display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border-radius:12px;background:rgba(var(--cg),.09);border:1px solid rgba(var(--cg),.24);color:rgb(var(--cg));font-size:11px}
+#dropCoach span{flex:1;min-width:0}
+#dropCoach strong,#dropCoach small{display:block;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+#dropCoach strong{font-size:13px}
+#dropCoach small{font-size:11px;opacity:.8}
+#dropCoach:hover{background:rgba(var(--cg),.19)}
+.drawerList progress{display:block;width:100%;height:6px;margin:6px 0;accent-color:rgb(var(--cg))}
+:is(.drawerTitle,#chat,#options,.ytPreviewClose,#dropCoach,#sections,.ytNav,#compactDock) svg:has(use[href^="#i-"]){width:17px;height:17px;flex-shrink:0;stroke-width:1.75}
+body[data-backdrop]{
+ --a:rgb(var(--cg));--wash:rgba(var(--tone),var(--strength));
+ --surface:linear-gradient(140deg,rgba(var(--cg),.11),rgba(var(--tone),.08));
+
+ --cg-rim:1px solid rgba(var(--cg),.21)
+}
+body[data-backdrop]:not(.oled):not(.flat):has(#compactDock){background:radial-gradient(ellipse at 12% 0%,var(--wash),transparent 80%),#0e0e14!important}
+
+
+body[data-backdrop=wallpaper] #roomPaper{background-color:rgba(var(--tone),calc(var(--strength)*.6));background-blend-mode:multiply}
+
+
+body[data-backdrop]:not(.oled) :is(dialog,#gridMenu,.relayDrawer,.watchNext){background:var(--cg-panel)!important}
+body[data-backdrop] #streamsGrid .autoLive:is(:hover,[aria-pressed=true]){color:rgb(var(--cg));filter:drop-shadow(0 0 5px rgba(var(--cg),.55))}
+body[data-backdrop] #streamsGrid .channelInfo{background:var(--pane)}
+body[data-backdrop] #sections button:focus-visible{outline:2px solid rgb(var(--cg));outline-offset:-3px}
+#options .setting[hidden]{display:none!important}
+
+body[data-backdrop]:is(.browsing,.flat):not(.oled) main section{background:transparent!important}
+body[data-backdrop]:not(.oled) #streamsGrid .channelTile{background:var(--surface)}
+body[data-backdrop]:not(.oled) #options select{border-color:rgba(var(--cg),.3)}
+body[data-motion][data-backdrop=color]:not(.oled):has(#compactDock){background:linear-gradient(#0006,#0006),var(--bgStart)!important}
+body[data-motion][data-backdrop=gradient]:not(.oled):has(#compactDock){background:linear-gradient(#0006,#0006),linear-gradient(130deg,var(--bgStart),var(--bgEnd))!important}
+body[data-motion][data-backdrop=accent]:not(.oled):has(#compactDock){background:linear-gradient(130deg,var(--wash),rgba(var(--tone),calc(var(--strength)*.28))),#090a0f!important}
+body[data-backdrop]:not(.oled){
+ --pane:linear-gradient(135deg,rgba(var(--tone),calc(var(--strength)*.075)),transparent),#090a11d9;
+ --cg-panel:linear-gradient(145deg,rgba(var(--tone),calc(var(--strength)*.15)),transparent),#101017fa;
+}
+body[data-backdrop]:not(.oled):not(.solid) :is(header,main>#chat:not([hidden]),main>aside:not([hidden])){background:var(--pane)!important}
+body[data-backdrop].browsing:not(.oled) main section #directory{background:linear-gradient(#090a11cd,#090a11dc)!important}
+body[data-backdrop] :is(header,#compactDock,main>section>nav) button:not(:disabled,:hover,.current,.chosen,[aria-pressed=true],[aria-expanded=true],.hasNews){color:#f3f2fa!important}
+body[data-backdrop] :is(header,#compactDock,main>section>nav) button:focus-visible{outline:2px solid rgb(var(--cg));outline-offset:-3px}
+body[data-backdrop=wallpaper] #wall.liveTint article>.bar{background-color:#090b13bc!important}
+
+/* Leave the shared ambient field uninterrupted between control groups. */
+body[data-backdrop] main>section>nav{
+ background:transparent!important;backdrop-filter:none!important;
+ border-color:transparent!important;box-shadow:none!important
+}
+body[data-backdrop] main>section>nav>.roomHeading{text-shadow:0 1px 3px #000b}
+body:is([data-backdrop=wallpaper],[data-backdrop=color],[data-backdrop=gradient],[data-backdrop=accent]) main>section>nav>:is(#navigation,#transport,button,.box){
+ background-color:#0c0d17b8;border-color:#ffffff26;box-shadow:inset 0 1px #ffffff12
+}
+body[data-backdrop] main>section>nav>:is(#eco,#mute).on,
+body[data-backdrop] main>section>nav>button:hover:not(:disabled){
+ background:linear-gradient(rgba(var(--cg),.16),rgba(var(--cg),.10)),#10111de8;
+ color:rgb(var(--cg))!important
+}
+body:is([data-backdrop=wallpaper],[data-backdrop=color],[data-backdrop=gradient],[data-backdrop=accent]) main>section>nav>.roomHeading{
+ text-shadow:0 1px 2px #000,0 0 5px #000,0 0 12px #000b
+}

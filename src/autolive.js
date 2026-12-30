@@ -16,7 +16,7 @@ window.autoLiveButton=(tile,row)=>{
  if(!account||mode!=='following')return
  const owner=account,k=uid(row),b=el('button','autoLive')
  b.type='button'
- b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>'
+ b.innerHTML=I('zap')
  function paint(enabled){
   b.setAttribute('aria-pressed',String(enabled))
   b.title=enabled?'Auto-add on · Click to disable for @'+row.n:'Auto-add @'+row.n+' muted when their next stream starts'

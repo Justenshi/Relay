@@ -16,7 +16,7 @@
 body.efficient .bar:before,body.efficient .bar:after{display:none!important}
 body.efficient .bar,body.efficient #tray footer{backdrop-filter:none!important;background:#18181af5}
 body.efficient #wall .focusShade{backdrop-filter:blur(4px)}
-body.efficient #wall:not(:empty):has(article){background:#101010}
+/* Keep the room transparent in Eco mode so the shared backdrop reaches the tiles. */
 @media(max-width:1420px){#eco span,#mute span,#chatToggle span{display:none}}
 @media(max-width:1260px){#sections #discover span,#sections #following span{display:none}}
 @media(max-width:1050px){#sections{gap:0}#sections #watch span{display:none}#sections button{padding:0 4px}section>nav .box{padding-inline:7px}}

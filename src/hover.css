@@ -6,7 +6,7 @@
 .ytThumb[hidden]{display:none}
 #wall article[data-n^="yt:"]{--live-outline:255,70,76}
 #wall article[data-n]:not([data-n^="yt:"]){--live-outline:164,92,255}
-#wall article[data-n^="yt:"],#wall article[data-n]:not([data-n^="yt:"]){animation:liveOutlinePulse 5s ease-in-out infinite}
-@keyframes liveOutlinePulse{0%,100%{box-shadow:0 0 0 1px rgba(var(--live-outline),.24)}50%{box-shadow:0 0 0 1px rgba(var(--live-outline),.65),0 0 10px rgba(var(--live-outline),.16)}}
+#wall article[data-n]{box-shadow:0 0 0 1px rgba(var(--live-outline),.44)}
+#wall article[data-n]:hover{box-shadow:0 0 0 1px rgba(var(--live-outline),.85)}
 @media(prefers-reduced-motion:reduce){#wall article[data-n^="yt:"],#wall article[data-n]:not([data-n^="yt:"]){animation:none;box-shadow:0 0 0 1px rgba(var(--live-outline),.4)}}
 

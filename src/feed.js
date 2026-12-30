@@ -18,6 +18,19 @@ list.push({path,name,req,end,img,type,url:bases[type]+path,prizes:[...row.queryS
 data[type]=list;errors[type]=false
 }
 function remaining(end){let m=Math.ceil((end-Date.now())/60000);return m>=1440?Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h':m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m'}
+const coach=el('button');coach.id='dropCoach';coach.hidden=true;items.before(coach)
+function advise(list){
+ coach.hidden=true;coach.onclick=null
+ if(tab!=='drops'||errors.drops||!list.length)return
+ const d=list.find(v=>pref.stars.includes(v.path))||list[0]
+ const hours=d.req.match(/(\d+(?:[.,]\d+)?)\s*h/i),mins=d.req.match(/(\d+)\s*m/i)
+ const time=(hours?Number(hours[1].replace(',','.'))*60:0)+(mins?+mins[1]:0)
+ const spare=Math.floor((d.end-Date.now())/60000)-Math.ceil(time)
+ const hint=!time?d.req:spare<0?'Check My Drops for partial progress':spare<1?'Start now':'Start within '+(spare>=60?Math.floor(spare/60)+'h ':'')+spare%60+'m from zero'
+ coach.innerHTML=I('gift')+'<span>Drops assistant · '+(pref.stars.includes(d.path)?'Saved':'Ending soon')+'<strong>'+esc(d.name)+'</strong><small>'+esc(hint)+'</small></span>'+I('chevron-right')
+ coach.onclick=()=>d.end>Date.now()?window.openReward(d):render()
+ coach.hidden=false
+}
 function render(){$('#subs').hidden=!pref.paid;
 window.updateRewardState?.();let scroll=items.scrollTop;items.replaceChildren()
 for(let k of ['free','drops','subs','faves'])$('#'+k).classList.toggle('chosen',tab===k)
@@ -25,7 +38,7 @@ let all=tab==='faves'?[...data.free,...data.drops,...data.subs].filter(d=>(pref.
 let src=$('#source');src.href=tab==='subs'?bases.subs+'/badges/active/':tab==='free'?bases.free+'/badges/free/':tab==='drops'?bases.drops:tw+'drops/campaigns'
 src.innerHTML=(tab==='subs'||tab==='free'?'badges.news':tab==='drops'?'twitchdrops.app':'Twitch campaigns')+I('arrow-up-right')
 if(errors[tab])items.innerHTML='<p>Refresh failed. Check the source below for updates.</p>'
-for(let d of all.filter(d=>d.end>Date.now()&&!window.rewardHidden?.(d)&&(d.name+' '+d.prizes).toLowerCase().includes(filter.value.toLowerCase())).sort((a,b)=>a.end-b.end)){
+const eligible=all.filter(d=>d.end>Date.now()&&!window.rewardHidden?.(d)&&(d.name+' '+d.prizes).toLowerCase().includes(filter.value.toLowerCase())).sort((a,b)=>a.end-b.end);advise(eligible);for(let d of eligible){
 let row=el('div','reward row'),b=el('button','fill')
 b.innerHTML='<img loading=lazy alt="" src="'+esc(d.img)+'"><span>'+esc(d.name)+'<small>'+esc(d.req)+' · <span style="color:'+(d.end-Date.now()<86400000?'#ffc38b':'#d6d6d6')+'">'+remaining(d.end)+' left</span></small></span>'
 b.onclick=()=>window.openReward(d);row.append(b)

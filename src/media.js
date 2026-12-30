@@ -16,6 +16,7 @@ function finish(h,url){
  if(!faces)return
  clearTimeout(faces.timer);running--;pending.delete(h)
  if(/^https:\/\/[\w.-]+\.(ggpht|googleusercontent|ytimg)\.com\//i.test(url)){
+  if(cache.size>=256)cache.delete(cache.keys().next().value)
   cache.set(h,url);faces.forEach(f=>setPic(f,url))
  }
  pump()
@@ -54,6 +55,16 @@ function place(key,path,node,vol=100,hold=false){
  const rect=blocked?[0,0,0,0]:[r.x,y,r.width,Math.max(0,Math.min(innerHeight,r.bottom)-y)].map(v=>Math.round(v*devicePixelRatio))
  send(key,path,rect,vol,hold)
 }
+let queued=0
+function schedule(){
+ if(!queued&&(feed||talk||players.size))queued=requestAnimationFrame(()=>{queued=0;position()})
+}
+const geometry=new ResizeObserver(schedule)
+const changes=new MutationObserver(schedule)
+for(const element of [wall,chat,aside,dialog,document.body,directory,$('.relayDrawer')]){
+ if(element)changes.observe(element,{attributes:true,attributeFilter:['class','hidden','open','inert','style']})
+}
+geometry.observe(wall)
 function position(){
  if(feed&&target?.isConnected)place(feed.startsWith('shorts')?'shorts':'feed',feed,target,Number(volumeBox?.querySelector('input').value??100))
  if(talk.startsWith('yt:')&&stage?.isConnected)place('talk',talk.slice(3),stage,0)
@@ -61,7 +72,7 @@ function position(){
 }
 window.leaveFeed=()=>{
  if(feed.startsWith('shorts'))send('shorts','close');else if(feed)send('feed',feed,[0,0,0,0],0,true)
- feed='';target=null;live='';tt.classList.remove('current')
+ if(target)geometry.unobserve(target);feed='';target=null;live='';tt.classList.remove('current')
 }
 function nav(root,name,fn,active=false){
  const b=el('button',active?'current':'');b.textContent=name;b.onclick=fn;root.append(b);return b
@@ -74,7 +85,7 @@ window.feedPanel=(kind,id='')=>{
  tt.classList.toggle('current',!shorts)
  directory.replaceChildren();directory.scrollTop=0
  const page=el('div','mediaPage'),navs=el('div','ytNav')
- target=el('div','feedStage')
+ target=el('div','feedStage');geometry.observe(target)
  page.append(navs,target);directory.append(page)
  if(shorts){
   nav(navs,'YouTube',()=>browseVideo(':home'))
@@ -102,15 +113,15 @@ window.feedPanel=(kind,id='')=>{
  requestAnimationFrame(position)
 }
 window.tikPlayer=r=>{
- const p={r,vol:r.volume,muted:true,held:false,getVolume(){return p.vol},getMuted(){return p.muted},setMuted(v){p.muted=v;position()},setVolume(v){p.vol=v;position()},play(){p.held=false;position()},pause(){p.held=true;position()},isPaused(){return p.held},destroy(){players.delete(r.n);send(r.n,'close')}}
- players.set(r.n,p);r.card.classList.add('tikTile')
+ const p={r,vol:r.volume,muted:true,held:false,getVolume(){return p.vol},getMuted(){return p.muted},setMuted(v){p.muted=v;position()},setVolume(v){p.vol=v;position()},play(){p.held=false;position()},pause(){p.held=true;position()},isPaused(){return p.held},destroy(){geometry.unobserve(r.video);players.delete(r.n);send(r.n,'close');sent.delete(r.n)}}
+ geometry.observe(r.video);players.set(r.n,p);r.card.classList.add('tikTile')
  r.card.querySelector('.avatar').textContent=r.n.slice(3,4).toUpperCase()
  position();return p
 }
 window.livePanel=(n,root,reset)=>{
  if(n===talk&&!reset)return
  if(talk.startsWith('yt:'))send('talk','close')
- talk=n;stage=root;stage.replaceChildren()
+ if(stage)geometry.unobserve(stage);talk=n;stage=root;geometry.observe(stage);stage.replaceChildren()
  position()
 }
 bridge?.addEventListener('message',e=>{
@@ -131,9 +142,12 @@ bridge?.addEventListener('message',e=>{
  }
  if(m.mediaError&&target)target.textContent='Could not open this feed. Try Refresh.'
 })
-setInterval(()=>{if(feed||talk||players.size)position()},150)
-window.addEventListener('resize',position)
-wall.addEventListener('scroll',position,{passive:true})
+// A slow check covers native DPI and layout shifts without DOM events.
+setInterval(()=>{if(!document.hidden)schedule()},2500)
+for(const event of ['visibilitychange','fullscreenchange','transitionend','animationend'])document.addEventListener(event,schedule,true)
+window.syncMediaBounds=schedule
+window.addEventListener('resize',schedule)
+wall.addEventListener('scroll',schedule,{passive:true})
 layout()
 })()
 

@@ -16,3 +16,18 @@ WebView2/
 naudio.*/
 compiler/
 outputs/
+
+# Local account data, support reports and signing material
+**/WebViewData/
+**/User Data/
+**/Diagnostics/
+**/test-data/
+**/feed-*/
+native-error.txt
+*.dmp
+*.p12
+*.jwk
+*.db
+*.db-wal
+*.db-shm
+*.bin

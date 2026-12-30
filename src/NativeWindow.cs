@@ -356,7 +356,7 @@ sealed partial class NativeWindow : RelaySurface {
    string page=FloatPage.Replace("%channel%",name).Replace("%volume%",volume.ToString());
    if(name.StartsWith("yt:")){
     page=page.Substring(0,page.IndexOf("<script src='https://player.twitch.tv"))+
-     "<script>function onYouTubeIframeAPIReady(){new YT.Player('screen',{width:'100%',height:'100%',videoId:'"+name.Substring(3)+"',events:{onReady:e=>{let p=e.target;p.mute();if("+offset+">0)p.seekTo("+offset+",true);setInterval(()=>{if(!p.getVideoData?.()?.isLive)chrome.webview.postMessage('time:'+Math.floor(p.getCurrentTime()))},750);player={play:()=>p.playVideo(),pause:()=>p.pauseVideo(),setVolume:x=>p.setVolume(x*100),setMuted:x=>x?p.mute():p.unMute()};audio();if(playing)player.play()}}})}</script><script src='https://www.youtube.com/iframe_api'></script>";
+     "<script>function onYouTubeIframeAPIReady(){new YT.Player('screen',{width:'100%',height:'100%',videoId:'"+name.Substring(3)+"',events:{onStateChange:e=>{if(e.data===1&&!started)ready()},onReady:e=>{let p=e.target;p.mute();if("+offset+">0)p.seekTo("+offset+",true);setInterval(()=>{if(!p.getVideoData?.()?.isLive)chrome.webview.postMessage('time:'+Math.floor(p.getCurrentTime()))},750);player={play:()=>p.playVideo(),pause:()=>p.pauseVideo(),setVolume:x=>p.setVolume(x*100),setMuted:x=>x?p.mute():p.unMute()};start()}}})}</script><script src='https://www.youtube.com/iframe_api'></script>";
    }
    var data=Encoding.UTF8.GetBytes(page);
    c.AddWebResourceRequestedFilter(url,CoreWebView2WebResourceContext.Document);
@@ -396,6 +396,7 @@ html,body,#screen,iframe#screen{width:100%!important;height:100%!important;displ
 </style>
 <nav><section><span title='Hold Ctrl to interact or drag'>⠿</span><input aria-label='Window opacity' title='Window opacity' type=range min=20 max=100 value=100><output>100%</output><button title='Back to room' aria-label='Back to room' id='back'>↙</button><button title='Close (Esc)' aria-label='Close' id='close'>×</button></section></nav>
 <main id='screen'></main>
+<div id='tip'>Hold <kbd>Ctrl</kbd> and drag to move<br>Release Ctrl to click through</div>
 <style>
 #tip{position:fixed;z-index:10;bottom:15%;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:11px 16px;border:1px solid #fff4;border-radius:16px;background:#111119e8;box-shadow:0 6px 26px #0006;backdrop-filter:blur(16px);color:white;font:13px/1.65 'Segoe UI',sans-serif;text-align:center;pointer-events:none;animation:tipFade 8s both}
 #tip kbd{border:1px solid #fff5;background:#fff2;font:600 12px 'Segoe UI';border-radius:5px;padding:1px 5px}
@@ -421,19 +422,39 @@ for(let d of ['w','e','n','s','nw','ne','se','sw']){
  document.body.append(i)
 }
 let player,playing=true,gain=%volume%
-function audio(){if(player){player.setVolume(gain/100);player.setMuted(!gain)}}
+let started=false,retry
+function ready(){
+ clearTimeout(retry)
+ started=true
+ audio()
+ if(!playing)player.pause()
+}
+function start(){
+ clearTimeout(retry)
+ if(!playing){player.pause();return}
+ let tries=0
+ function attempt(){
+  if(!playing||started)return
+  player.setMuted(true)
+  if(++tries<6)retry=setTimeout(attempt,1600)
+  player.play()
+ }
+ attempt()
+}
+function audio(){if(player&&started){player.setVolume(gain/100);player.setMuted(!gain)}}
 chrome.webview.addEventListener('message',e=>{
  if(e.data==='ctrl-on'||e.data==='ctrl-off'){document.body.classList.toggle('held',e.data==='ctrl-on');return}
  if(e.data.startsWith('sound:')){gain=Number(e.data.slice(6));audio();return}
  playing=e.data==='float-play'
- if(player)playing?player.play():player.pause()
+ if(player)playing?(started?player.play():start()):player.pause()
 })
 </script>
 <script src='https://player.twitch.tv/js/embed/v1.js'></script>
 <script>
 if(window.Twitch){
  player=new Twitch.Player('screen',{parent:[location.hostname],channel:'%channel%',muted:true,autoplay:playing,width:'100%',height:'100%'})
- player.addEventListener(Twitch.Player.READY,()=>{audio();if(!playing)player.pause()})
+ player.addEventListener(Twitch.Player.PLAYING,()=>{if(!started)ready()})
+ player.addEventListener(Twitch.Player.READY,start)
 }else document.querySelector('main').textContent='Player unavailable. Close and reopen this window to retry.'
 </script>";
 }

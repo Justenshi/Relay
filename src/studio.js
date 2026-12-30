@@ -88,18 +88,35 @@ window.relayTileDrag=(phase,x,y,shift=false)=>{
  const handle=nativeHandle
  if(!handle)return
  if(phase==='move')handle.onpointermove?.({shiftKey:shift,clientX:x,clientY:y})
- else handle.onpointerup?.({type:phase==='end'?'pointerup':'pointercancel'})
+ else handle.onpointerup?.({type:phase==='end'?'pointerup':'pointercancel',clientX:x,clientY:y,shiftKey:shift})
 }
 window.chrome?.webview?.addEventListener('message',e=>{
  const m=e.data
  if(m?.kind==='tileDrag')window.relayTileDrag(m.phase,m.x,m.y,m.shift)
 })
+function dragPreview(r,n){
+   const ghost=el('div','streamGhost'),caption=el('div','row'),position=el('small')
+   ghost.setAttribute('aria-hidden','true')
+   ghost.style.setProperty('--shot',r.card.querySelector('.bar').style.getPropertyValue('--scene'))
+   caption.append(r.card.querySelector('.avatar').cloneNode(true),n.startsWith('yt:')?ytTitle(n):n,position)
+   ghost.append(caption)
+
+ let w,h
+ function show(){
+  document.body.append(ghost)
+  w=ghost.offsetWidth;h=ghost.offsetHeight
+ }
+ function follow(x,y){
+  ghost.style.transform='translate3d('+Math.max(4,Math.min(innerWidth-w-12,x+13))+'px,'+Math.max(10,Math.min(innerHeight-h-10,y-h*.72))+'px,0)'
+ }
+ return {ghost,position,show,follow}
+}
 function changeTile(e,n,handle,sizing){
  if(e.button||!e.isPrimary||focus||document.fullscreenElement)return
  if(pref.locks?.includes(n)){toast('Unlock this tile before editing');return}
  const initial=snapshotTiles(),box=initial[n],scroll=wall.scrollTop,card=rooms.get(n).card
  if(!e.native)handle.setPointerCapture(e.pointerId);wall.classList.add('manipulating')
- let current,last,frame,preview
+ let current,last,frame,preview,float
  const origin=wall.getBoundingClientRect()
  function outline(){
   if(!preview){
@@ -111,11 +128,14 @@ function changeTile(e,n,handle,sizing){
    }
    document.body.append(preview)
   }
+  const offset=wall.scrollTop
   for(const cell of preview.children){
    const key=cell.dataset.name,t=current[key],b=initial[key]
    cell.hidden=key!==n&&t.x===b.x&&t.y===b.y&&t.w===b.w&&t.h===b.h
-   Object.assign(cell.style,{transform:'translate('+t.x+'px,'+(t.y-wall.scrollTop)+'px)',width:t.w+'px',height:t.h+'px'})
-   cell.firstChild.textContent=key+'  ·  '+t.w+' × '+t.h
+   if(cell.hidden)continue
+   Object.assign(cell.style,{transform:'translate('+t.x+'px,'+(t.y-offset)+'px)',width:t.w+'px',height:t.h+'px'})
+   const label=sizing?key+'  ·  '+t.w+' × '+t.h:key===n?'Drop here':'New position'
+   if(cell.firstChild.textContent!==label)cell.firstChild.textContent=label
   }
  }
  function draw(){
@@ -133,7 +153,14 @@ function changeTile(e,n,handle,sizing){
    current=alternatives.find(c=>c&&!blocked(c))||initial
   }
   wall.classList.toggle('splitting',sizing)
-  if(sizing)outline();else paintTiles(current)
+  if(!sizing){
+   if(!float){float=dragPreview(rooms.get(n),n);float.show()}
+   const target=current[n],swap=Object.keys(initial).find(k=>k!==n&&initial[k]===target)
+   const label=swap?'Swap':target===box?'Original':'Move'
+   if(float.position.textContent!==label)float.position.textContent=label
+   float.follow(last.clientX,last.clientY)
+  }
+  outline()
  }
  function done(ev){
   if(!e.native&&handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId)
@@ -142,9 +169,10 @@ function changeTile(e,n,handle,sizing){
   window.removeEventListener('blur',done)
   window.removeEventListener('resize',done)
   nativeHandle=null
-  if(frame){cancelAnimationFrame(frame);draw()}
-  preview?.remove();wall.classList.remove('manipulating','splitting');card.classList.remove('editing')
-  if(!current)return
+  if(frame)cancelAnimationFrame(frame)
+  if(ev.type==='pointerup'&&Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){last=ev;draw()}else if(frame)draw()
+  float?.ghost.remove();preview?.remove();wall.classList.remove('manipulating','splitting');card.classList.remove('editing')
+  if(!current||current===initial)return
   if(ev.type==='pointerup'){
    if(!pref.freeLayout)toast('Free layout · Choose Restore grid to reset')
    window.markLayout?.();pref.primary='';pref.freeLayout=current;save()
@@ -187,15 +215,11 @@ function setup(){
    if(pref.freeLayout||pref.primary||e.shiftKey||window.freeShift)return changeTile(e,n,name,false)
    if(focus||e.button||!e.isPrimary||document.fullscreenElement||rooms.size<2)return
    const cards=[...rooms.values()].map(item=>item.card),from=cards.indexOf(r.card)
-   const ghost=el('div','streamGhost'),caption=el('div','row'),position=el('small')
-   ghost.setAttribute('aria-hidden','true')
-   ghost.style.setProperty('--shot',r.card.querySelector('.bar').style.getPropertyValue('--scene'))
-   caption.append(r.card.querySelector('.avatar').cloneNode(true),n.startsWith('yt:')?ytTitle(n):n,position)
-   ghost.append(caption)
+   const {ghost,position,show,follow}=dragPreview(r,n)
    let previousScroll,points,scroll,auto,x,y,index=-1,order,snap=null
    const grid=wall.dropGrid,first=cards.length-grid.offsets.length
    const guide=el('div','dropGuide')
-   guide.setAttribute('aria-hidden','true')
+   const highlight=el('div','dropHighlight');guide.append(highlight);guide.setAttribute('aria-hidden','true')
    function snapRow(rowY,b){
     const count=grid.offsets.length
     if(!count||rowY<points[first].top-8)return null
@@ -223,7 +247,9 @@ function setup(){
     return {...best,pick,at,end}
    }
    if(!e.native)name.setPointerCapture(e.pointerId)
+   let glide
    const preview=()=>{
+    const old=guide.hidden?null:[parseFloat(guide.style.left),parseFloat(guide.style.top)]
     const b=wall.getBoundingClientRect()
     if(x<b.left||x>b.right||y<b.top||y>b.bottom){ghost.classList.add('out');guide.hidden=true;return}
     ghost.classList.remove('out')
@@ -249,17 +275,24 @@ function setup(){
     }
     if(index===target&&next?.pick===snap?.pick)return
     snap=next;index=target
+    glide?.cancel()
+    if(!guide.hidden&&window.canGlide?.()){
+     const dx=old?old[0]-parseFloat(guide.style.left):0,dy=old?old[1]-parseFloat(guide.style.top):0
+     glide=relayAnimate(highlight,[{transform:'translate('+dx+'px,'+dy+'px) scale(.98)',opacity:.45},{transform:'none',opacity:1}],relayTiming(165))
+    }
     position.textContent=index===from?'Move':'Swap · '+(index+1)
     if(snap&&from>=first)position.textContent=snap.pick===0?'Left':snap.pick===snap.end?'Right':snap.pick===snap.end/2?'Center':'Snap'
-    order=cards.slice()
+    guide.dataset.action=position.textContent;order=cards.slice()
     if(snap&&from>=first){order.splice(from,1);order.splice(index,0,r.card)}
     else [order[from],order[index]]=[cards[index],cards[from]]
    }
-   function tick(){
+   let lastTick=0
+   function tick(now=performance.now()){
+    const elapsed=lastTick?Math.min(32,now-lastTick):0;lastTick=now
     const b=wall.getBoundingClientRect()
     if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom){
      const velocity=Math.max(-17,Math.min(17,Math.max(0,y-b.bottom+44)-Math.max(0,b.top+44-y)))
-     if(velocity)wall.scrollTop+=velocity
+     if(velocity&&elapsed>0)wall.scrollTop+=velocity*elapsed*.06
      if(previousScroll!==wall.scrollTop){previousScroll=wall.scrollTop;preview()}
     }
     auto=requestAnimationFrame(tick)
@@ -270,12 +303,12 @@ function setup(){
      if(Math.hypot(x-e.clientX,y-e.clientY)<5)return
      points=cards.map(c=>c.getBoundingClientRect())
      scroll=wall.scrollTop
-     guide.hidden=true;document.body.append(guide,ghost)
+     guide.hidden=true;document.body.append(guide);show()
      wall.classList.add('sorting')
      r.card.classList.add('dragSource')
      tick()
     }
-    ghost.style.transform='translate('+Math.min(innerWidth-ghost.offsetWidth-12,x+13)+'px,'+Math.max(10,Math.min(innerHeight-ghost.offsetHeight-10,y-ghost.offsetHeight*.72))+'px)'
+    follow(x,y)
     preview()
    }
    function escape(ev){
@@ -292,18 +325,19 @@ function setup(){
     if(ev.type==="pointerup"){if(Number.isFinite(ev.clientX)){x=ev.clientX;y=ev.clientY}preview()}
     cancelAnimationFrame(auto)
     const commit=ev.type==='pointerup'&&order&&!ghost.classList.contains('out')&&(index!==from||snap?.slots.some((v,i)=>v!==grid.offsets[i]))
-    const start=cards.map(c=>c.getBoundingClientRect())
+    const start=points.map(a=>({x:a.x,y:a.y+scroll-wall.scrollTop,left:a.left,top:a.top+scroll-wall.scrollTop,width:a.width,height:a.height}))
     guide.remove();ghost.remove();wall.classList.remove('sorting');r.card.classList.remove('dragSource')
     const keepScroll=wall.scrollTop
     if(commit)window.markLayout?.();if(commit&&snap)(pref.rowSlots??={})[grid.key]=snap.slots
     if(commit){arrange(order.map(c=>c.dataset.n));wall.scrollTop=keepScroll}
-    if(pref.reduce)return
+    if(pref.reduce||window.busyRoom||matchMedia("(prefers-reduced-motion: reduce)").matches)return
     // Finish a rapid drop or roll back an interrupted drag from its actual position.
+    const destinations=cards.map(c=>c.getBoundingClientRect())
     cards.forEach((c,i)=>{
-     let a=start[i],z=c.getBoundingClientRect()
+     let a=start[i],z=destinations[i]
      if(a.left===z.left&&a.top===z.top)return
      if(!z.width||!z.height)return
-     c.animate([{transformOrigin:'0 0',transform:'translate('+(a.x-z.x)+'px,'+(a.y-z.y)+'px) scale('+a.width/z.width+','+a.height/z.height+')',opacity:c===r.card ? .34:1},{transformOrigin:'0 0',transform:'none',opacity:1}],{duration:195,easing:'cubic-bezier(.2,.8,.2,1)'})
+     window.relayAnimate?.(c,[{transformOrigin:'0 0',transform:'translate('+(a.x-z.x)+'px,'+(a.y-z.y)+'px) scale('+a.width/z.width+','+a.height/z.height+')',opacity:c===r.card ? .34:1},{transformOrigin:'0 0',transform:'none',opacity:1}],relayTiming(195))
     })
    }
    window.addEventListener('keydown',escape,true)

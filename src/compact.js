@@ -3,8 +3,6 @@ const head=$('header'), bar=$('section>nav'), tabs=$('#sections')
 bar.prepend(...['navigation','transport','roomMixer','presets'].map(id=>$('#'+id)).filter(Boolean))
 head.querySelector('form').before(tabs)
 $('#watch').insertAdjacentHTML('afterbegin',I('monitor'))
-$('#following svg')?.remove()
-$('#following').insertAdjacentHTML('afterbegin',I('heart'))
 const dock=el('div');dock.id='compactDock'
 for(const id of ['chatToggle','forYouToggle','side','hub-inventory','hub-notifications'])if($('#'+id))dock.append($('#'+id))
 dock.append($('.sidebarSwitch'))
@@ -20,7 +18,8 @@ window.syncCompactDock=()=>{
  toggle.title=(closed?'Open ':'Close ')+(lastPanel==='channels'?'For You':lastPanel)+' panel'
  toggle.setAttribute('aria-label',toggle.title)
  toggle.setAttribute('aria-expanded',!closed)
- toggle.innerHTML=I(document.body.classList.contains('sidebarLeft')?'panel-left':'panel-right')
+ const icon=document.body.classList.contains('sidebarLeft')?'panel-left':'panel-right'
+ if(toggle.dataset.icon!==icon){toggle.dataset.icon=icon;toggle.innerHTML=I(icon)}
 }
 syncCompactDock()
 const heading=el('h2','roomHeading');heading.textContent='Watch room';bar.prepend(heading)
@@ -49,7 +48,15 @@ window.glassTone=()=>{
  let source=document.body.dataset.platform
  n=mode==='watch'?(key.startsWith('yt:')?6:key.startsWith('tt:')?7:5):source==='youtube'?6:source==='tiktok'?7:5
  }
- document.documentElement.style.setProperty('--cg',pref.accent|| (n===10?'220,220,225':colors[n]||colors[9]))
+ const raw=pref.accent||(n===10?'220,220,225':colors[n]||colors[9])
+ const rgb=raw.split(',').map(Number)
+ function luminance(c){return c.reduce((v,x,i)=>v+[.2126,.7152,.0722][i]*Math.pow((x/255+.055)/1.055,2.4),0)}
+ let ink=rgb
+ for(let i=1;i<=20&&luminance(ink)<.43;i++)ink=rgb.map(x=>Math.round(x+(255-x)*i/20))
+ const root=document.documentElement
+ for(const [key,value] of [['--tone',raw],['--cg',ink.join(',')]])if(root.style.getPropertyValue(key)!==value)root.style.setProperty(key,value)
+ const picker=document.getElementById('accentPicker')
+ if(picker)picker.value='#'+rgb.map(x=>x.toString(16).padStart(2,'0')).join('')
 }
 new MutationObserver(glassTone).observe(document.body,{attributes:true,attributeFilter:['data-platform','data-skin']})
 glassTone()

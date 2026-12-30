@@ -50,9 +50,10 @@ sealed partial class NativeWindow {
    if(v!=reader)return;
    var c=v.CoreWebView2;
    c.Settings.IsWebMessageEnabled=false;
+   c.DownloadStarting+=(s,e)=>{e.Cancel=true;};
    c.Settings.IsStatusBarEnabled=false;
    c.NewWindowRequested+=Popup;
-   c.NavigationStarting+=(s,a)=>{Uri u;if(!Uri.TryCreate(a.Uri,UriKind.Absolute,out u)||u.Scheme!="https")a.Cancel=true;};
+   c.NavigationStarting+=(s,a)=>{Uri u;if(!Uri.TryCreate(a.Uri,UriKind.Absolute,out u)||u.Scheme!="https"||!u.IsDefaultPort||u.UserInfo!=""||!(u.Host=="twitch.tv"||u.Host.EndsWith(".twitch.tv",StringComparison.OrdinalIgnoreCase)))a.Cancel=true;};
    c.Navigate("https://www.twitch.tv/drops/"+(kind=="campaigns"?"campaigns":"inventory"));
    string script=Encoding.UTF8.GetString(Relay.Resource("extract"))+"('"+kind+"')";
    string previous="";

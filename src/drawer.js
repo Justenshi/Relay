@@ -50,9 +50,7 @@ for(const [id,title,icon] of [['inventory','My Drops','inbox'],['notifications',
  b.id='hub-'+id;b.setAttribute('aria-expanded','false');$('#settings').before(b)
 }
 window.addEventListener('resize',place)
-document.addEventListener('pointerdown',e=>{
- if(active&&!tray.contains(e.target)&&!e.target.closest('[id^="hub-"],.drawerShade'))close()
-},true)
+
 window.closeCompactDrawer=close
 document.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close()}},true)
 document.addEventListener('pointerdown',e=>{if(active&&!tray.contains(e.target)&&!Object.values(tools).some(b=>b.contains(e.target)))close()},true)
@@ -83,6 +81,14 @@ bridge?.addEventListener('message',e=>{
    const img=el('img');img.alt='';img.src=item.image;img.onerror=()=>img.remove();icon.append(img)
   }
   const desc=el('span','fill');desc.textContent=item.text
+  if(active==='inventory'){
+   const pair=item.text.match(/(\d+)\s*\/\s*(\d+)\s*m(?:in)?\b/i),percent=item.text.match(/(\d+)\s*%/)
+   const total=pair?+pair[2]:100,value=pair?+pair[1]:percent?+percent[1]:-1
+   if(value>=0&&value<=total&&total){
+    const progress=el('progress');progress.max=total;progress.value=value;progress.setAttribute('aria-label','Drop progress');desc.append(progress)
+    if(pair&&value<total)desc.append(document.createTextNode((total-value)+' min remaining'))
+   }
+  }
   row.append(icon,desc);row.insertAdjacentHTML('beforeend',I('chevron-right'))
   row.onclick=()=>{
    if(row.nextElementSibling?.classList.contains('itemDetail')){row.nextElementSibling.remove();return}

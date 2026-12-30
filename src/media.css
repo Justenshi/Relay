@@ -87,7 +87,7 @@ stroke-width:1;stroke:white;animation:seamHint 9s ease-in-out -5s infinite}
 #devBox small{color:#c6a9ff}
 #devEvents,#devPlayers{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-height:130px;overflow:auto;margin:0}
 #devEvents{background:#0005;border-radius:12px;padding:12px}
-#devStrip{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:25;background:#16121cf0;border:1px solid #ad7aff66;color:#dbc8ff;white-space:pre;padding:7px 14px;border-radius:15px;font:12px Consolas}
+
 .choices{overflow-x:auto}.choices button{flex-shrink:0}
 dialog:has(#devBox){width:min(720px,95vw);max-height:94vh;overflow:auto}
 #devBox{min-width:0;grid-template-columns:minmax(0,1fr);padding:10px 0}

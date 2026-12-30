@@ -1,5 +1,5 @@
 function setView(which){
- if(which!=='watch'&&chat.classList.contains('suggesting'))window.dismissNext?.();window.stopLivePeek?.();window.leaveFeed?.();mode=which;window.relayTrace?.view(which);document.body.dataset.platform=(which==='youtube'||which==='shorts')?'youtube':which==='tiktok'?'tiktok':'twitch';mix();viewId++;window.ytViewChanged?.(which)
+ if(which!=='watch'&&chat.classList.contains('suggesting'))window.dismissNext?.();window.stopLivePeek?.();window.leaveFeed?.();window.routeMotion?.(mode,which);mode=which;document.body.dataset.platform=(which==='youtube'||which==='shorts')?'youtube':which==='tiktok'?'tiktok':'twitch';mix();viewId++;window.ytViewChanged?.(which)
  for(let id of ['watch','discover','following'])$('#'+id).classList.toggle('current',which===id||which==='saved'&&id==='following'||which==='results'&&id==='discover')
  directory.hidden=which==='watch'
  wall.inert=which!=='watch'
@@ -41,7 +41,9 @@ async function loadView(ticket,append=false){
  $('#nextResults').disabled=true
  let list=[],cursor=''
  try{
- if(mode==='saved'){list=await savedList()}
+ const targeted=mode==='discover'&&window.topicLivePage(append?pageAfter:'')
+ if(targeted){const result=await targeted;list=result.list;cursor=result.next}
+ else if(mode==='saved'){list=await savedList()}
  else if(mode==='following'&&!account){list=await importedRows();if(followLive)list=list.filter(x=>x.live)}
  else if(mode==='results'){
   let r=await matches(term,append?pageAfter:'');list=r.list;cursor=r.next
@@ -95,7 +97,7 @@ function browse(which,s=''){
  $('#findWithin').oninput=paintGrid
  window.addDiscoveryControls?.(which)
  window.compactFilters?.(which)
- $('#reloadGrid').onclick=()=>{lookup.clear();importedCache=null;browse(which,s)}
+ $('#reloadGrid').onclick=()=>{if(which==='discover')window.refreshTopics();lookup.clear();importedCache=null;browse(which,s)}
  $('#nextResults').onclick=()=>loadView(viewId,true)
  loadView(viewId)
 }

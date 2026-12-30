@@ -3,6 +3,7 @@ meter.title='Relay resource usage • average video FPS'
 $('#pause').before(meter)
 let reading={},sampleTimer,collecting=false
 function paint(){
+if(!dialog.open||!$("#usage"))return
 let list=[]
 for(let r of rooms.values())if(r.ready)try{
 let s=r.player.getPlaybackStats()
@@ -12,14 +13,14 @@ let fps=list.length?Math.round(list.reduce((v,[n,s])=>v+s.fps,0)/list.length):nu
 let pct=x=>x==null?'—':x.toFixed(1)+'%'
 let ram=reading.ram
 let values=[['FPS',fps??'—'],['CPU',pct(reading.cpu)],['RAM',ram?(ram>=1024?(ram/1024).toFixed(2)+' GB':ram+' MB'):'—'],['GPU',pct(reading.gpu)]]
-meter.innerHTML=values.map(([k,v])=>'<span>'+k+' <b>'+v+'</b></span>').join('')
+
 if(!$('#usage'))return
 $('#usage').innerHTML=values.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')
 $('#streams').innerHTML=list.length?'<div class="row stat dim"><span>Channel</span><span>Video</span><span>FPS</span><span>Skipped</span></div>'+list.map(([n,s])=>'<div class="row stat"><span>'+esc(n)+'</span><span>'+esc(s.videoResolution)+'</span><span>'+Math.round(s.fps)+'</span><span>'+s.skippedFrames+'</span></div>').join(''):'<p>Waiting for video playback statistics.</p>'
 $('#processes').textContent=reading.processes?reading.processes+' processes · updated '+new Date().toLocaleTimeString():'Waiting for Windows process data.'
 }
 async function collect(){
-if(collecting||document.hidden||!pref.adaptive&&!pref.meter||(!pref.adaptive&&pref.eco&&!$('#tray').matches(':hover,:focus-within,.shown')&&!(dialog.open&&$('#usage'))))return
+if(collecting||document.hidden||(!pref.adaptive&&!(dialog.open&&$("#usage"))))return
 collecting=true
 try{reading=await (await fetch('/metrics',{signal:AbortSignal.timeout(6000)})).json();window.loadSample?.(reading)}catch{reading={}}
 finally{collecting=false;paint()}

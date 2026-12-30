@@ -38,11 +38,15 @@ handle.setAttribute('aria-label',handle.title)
 }
 async function slide(target,show,portion=0){
 let width=target.getBoundingClientRect().width
-if(!width||pref.reduce)return
-let left=document.body.classList.contains('sidebarLeft');
-let frame=k=>({transform:innerWidth>900?'none':'translateX('+width*k*(left?-1:1)+'px)',opacity:1-k,marginLeft:innerWidth>900&&left?-width*k+'px':'0px',marginRight:innerWidth>900&&!left?-width*k+'px':'0px'})
-let a=target.animate([frame(1-portion),frame(show?0:1)],{duration:show?330:265,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})
-await a.finished;a.cancel()
+if(!width||!window.relayTiming)return
+const options=relayTiming(show?285:185,!show)
+if(!options.duration)return
+const quiet=pref.reduce||matchMedia('(prefers-reduced-motion: reduce)').matches
+const sign=document.body.classList.contains('sidebarLeft')?-1:1
+const distance=quiet?0:innerWidth<=900||portion>0&&portion<1?width:Math.min(width*.13,48)
+const frame=k=>({transform:'translateX('+sign*distance*k+'px)',opacity:1-k})
+const a=relayAnimate(target,[frame(1-portion),frame(show?0:1)],{...options,fill:'both'})
+try{await a.finished}catch{}finally{a.cancel()}
 }
 async function panel(which){
 if(moving||drag)return
@@ -67,7 +71,7 @@ handle.setPointerCapture(e.pointerId)
 drag={x:e.clientX,target:lastPanel==='chat'?chat:aside,k:0}
 }
 handle.onpointermove=e=>{
-if(!drag||pref.reduce)return
+if(!drag)return
 let left=document.body.classList.contains('sidebarLeft'),delta=(drag.x-e.clientX)*(left?-1:1),t=drag.target
 if(delta<5&&!drag.k)return
 if(t.hidden){t.hidden=false;if(lastPanel==='channels')window.loadForYou?.();chatUpdate()}

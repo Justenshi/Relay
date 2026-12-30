@@ -1,15 +1,66 @@
 ;(function(){
 const topics=['Games','IRL','Music & DJs','Creative','Esports'],icons=['gamepad-2','camera','music','palette','trophy']
 const groups=[
- ['IRL',/just chatting|\birl\b|travel|outdoors|sports|fitness|special events|talk shows|food & drink|pools,|politics|always on|asmr|watch parties/i],
+ ['IRL',/just chatting|\birl\b|travel|outdoors|^sports$|fitness|special events|talk shows|food & drink|pools,|politics|always on|asmr|watch parties/i],
  ['Music & DJs',/^(music|djs|dj sets|karaoke|music .*)$/i],
- ['Creative',/^(art|makers|software|science|creative|craft|painting|drawing|game development|design|animation)/i],
+ ['Creative',/^(art\b|makers|software|science|creative|craft|painting|drawing|game development|design|animation)/i],
  ['Esports',/counter.strike|valorant|overwatch|league of legends|dota 2|rocket league|fortnite|rainbow six|apex legends|starcraft|street fighter|teamfight tactics|tekken|pubg|marvel rivals|call of duty|esports/i],
  ['Shooter',/counter.strike|valorant|overwatch|apex legends|battlefield|escape from tarkov|destiny 2|call of duty|fortnite|rainbow six|pubg|delta force|warframe|marvel rivals|arc raiders/i],
  ['RPG',/runescape|warcraft|path of exile|final fantasy|diablo|genshin|baldur|elden ring|cyberpunk|pok.mon|guild wars|honkai|lost ark|fallout/i],
  ['Strategy',/chess|dota|hearthstone|starcraft|teamfight|age of empires|league of legends|civilization|balatro/i],
  ['Adventure',/minecraft|zelda|grand theft|roblox|red dead|terraria|rust|stardew|subnautica|sea of thieves/i]]
 let topic='',games=[],gameCursor='',query='',timeout,searchVersion=0,livePage=0,backState
+const shelves={
+ IRL:['Just Chatting','IRL','Travel & Outdoors','Sports','Fitness & Health','Special Events','Talk Shows & Podcasts','Food & Drink','Pools, Hot Tubs, and Beaches','Politics','Always On','ASMR'],
+ 'Music & DJs':['Music','DJs','Karaoke'],
+ Creative:['Art','Makers & Crafting','Software and Game Development','Science & Technology','Creative','Game Development'],
+ Esports:['Counter-Strike','VALORANT','League of Legends','Dota 2','Fortnite','Rocket League','Overwatch 2','Apex Legends','Teamfight Tactics','Street Fighter 6','Marvel Rivals','TEKKEN 8']
+}
+let catalog=[],cache=new Map(),catalogTask,owner,expires=0
+function warm(refresh=false){
+ if(catalogTask&&!refresh&&owner===account&&Date.now()<expires)return catalogTask
+ owner=account;expires=Date.now()+90000;cache=new Map();catalog=[]
+ const names=Object.values(shelves).flat(),batch=cache
+ catalogTask=(async()=>{
+  const data=account?(await api('games',names.join('|'))).data:names.map(name=>({name}))
+  if(batch!==cache)return []
+  catalog=(data||[]).map(g=>({id:g.id,name:g.name,pic:g.box_art_url?.replace('{width}','285').replace('{height}','380')}))
+  if(mode==='categories'&&shelves[topic])paintGames()
+  return catalog
+ })().catch(()=>[])
+ if(account)for(const key of Object.keys(shelves))topicPage(key).catch(()=>{})
+ return catalogTask
+}
+async function topicPage(key,cursor=''){
+ const batch=cache,signed=!!account
+ if(!cursor&&batch.has(key))return batch.get(key)
+ const job=(async()=>{
+  const cats=(await catalogTask).filter(g=>labels(g.name).includes(key))
+  if(batch!==cache)return {list:[],next:''}
+  const ids=cats.map(g=>g.id).filter(Boolean)
+  if(signed&&ids.length){
+   const r=await api('topicLive',ids.join(','),cursor)
+   if(r.error)throw Error(r.error)
+   return {list:r.data.map(fromHelix),next:r.pagination?.cursor||''}
+  }
+  if(signed&&!cats.length)throw Error('Topic unavailable. Refresh to retry.')
+  const names=cats.length?cats.map(g=>g.name):shelves[key]
+  const results=[]
+  for(let i=0;i<names.length;i+=3){
+   if(batch!==cache)break
+   results.push(...await Promise.allSettled(names.slice(i,i+3).map(name=>categoryLive('',name))))
+  }
+  if(results.every(r=>r.status==='rejected'))throw Error('Live channels unavailable. Refresh to retry.')
+  return {list:results.flatMap(r=>r.value||[]).sort((a,b)=>b.viewers-a.viewers),next:''}
+ })()
+ if(!cursor)batch.set(key,job)
+ try{return await job}catch(err){if(!cursor)batch.delete(key);throw err}
+}
+window.topicLivePage=cursor=>{
+ if(!shelves[topic])return null
+ warm()
+ return topicPage(topic,cursor)
+}
 function labels(name){
  let result=groups.filter(([,regex])=>regex.test(name||'')).map(([label])=>label)
  if(!result.some(t=>topics.slice(1,4).includes(t)))result.push('Games')
@@ -24,7 +75,7 @@ function shell(){
    topic=topic===name?'':name
    for(let a of bar.children)a.setAttribute('aria-pressed',String(a.textContent===topic))
    $('#tagFilter').value=''
-   if(mode==='categories'){paintGames();fillTopic()}else paintGrid()
+   directory.scrollTop=0;warm();if(mode==='categories'){paintGames();fillTopic()}else browse('discover')
   }
  })
  let tabs=el('div','browseTabs')
@@ -140,9 +191,9 @@ directory.addEventListener('scroll',()=>{
  },120)
 })
 async function fillTopic(){
- if(!document.querySelector('#nextResults:enabled'))return
+ if(shelves[topic]||!document.querySelector('#nextResults:enabled'))return
  const token=++fillToken,ticket=viewId
- for(let i=0;i<32&&token===fillToken&&ticket===viewId&&mode==='categories'&&gameCursor&&!query;i++){
+ for(let i=0;i<32&&!shelves[topic]&&token===fillToken&&ticket===viewId&&mode==='categories'&&gameCursor&&!query;i++){
   const grid=$('#categoryGrid'),btn=$('#nextResults')
   if(!grid||btn.disabled||grid.offsetHeight>directory.scrollTop+directory.clientHeight+150)return
   const prev=gameCursor;await fetchGames(ticket,true)
@@ -153,9 +204,15 @@ async function fillTopic(){
 function paintGames(){
  if(mode!=='categories')return
  let grid=$('#categoryGrid');grid.replaceChildren()
- options(games.flatMap(x=>labels(x.name)))
+ let pool=games
+ if(shelves[topic]&&!query){
+  const found=new Map(catalog.map(g=>[g.name.toLowerCase(),g]))
+  for(const g of games)found.set(g.name.toLowerCase(),g)
+  pool=[...found.values()]
+ }
+ options(pool.flatMap(x=>labels(x.name)))
  const tag=$('#tagFilter').value
- let list=sortRows(games.filter(x=>matchTopic(x.name)&&(!tag||labels(x.name).includes(tag))))
+ let list=sortRows(pool.filter(x=>matchTopic(x.name)&&(!tag||labels(x.name).includes(tag))))
  for(let r of list){
   let b=el('button','gameCard'),cover=el('span','gameArt'),im=el('img'),title=el('strong'),meta=el('small')
   cover.innerHTML=I('gamepad-2')
@@ -173,7 +230,7 @@ function paintGames(){
  }
  $('#resultCount').textContent=list.length+(list.length===1?' category':' categories')
  if(!list.length)grid.innerHTML='<p class=dim>No matches in these categories. Try a different filter or search.</p>'
- $('#nextResults').hidden=!gameCursor
+ $('#nextResults').hidden=!gameCursor||(!query&&!!shelves[topic])
 }
 function openGames(restore=false){
  setView('categories');$('#discover').classList.add('current')
@@ -188,7 +245,7 @@ function openGames(restore=false){
   if(!query&&original.length){games=original;gameCursor=originCursor;$('#nextResults').disabled=false;$('#dirStatus').textContent='';paintGames();return}
   timeout=setTimeout(()=>{if(ticket===viewId)fetchGames(ticket)},320)
  }
- $('#reloadGrid').onclick=()=>fetchGames(ticket)
+ warm();$('#reloadGrid').onclick=()=>{warm(true);fetchGames(ticket)}
  $('#nextResults').onclick=async()=>{await fetchGames(ticket,true);if(topic)fillTopic()}
  if(restore&&games.length){
   if(backState){
@@ -201,6 +258,6 @@ function openGames(restore=false){
   backState=null
  }else fetchGames(ticket)
 }
-window.discoverCategories=openGames
+window.refreshTopics=()=>warm(true);window.discoverCategories=openGames
 })()
 

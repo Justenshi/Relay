@@ -9,23 +9,73 @@ using System.Diagnostics;
 using System.Threading;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
-[assembly: AssemblyVersion("1.6.1.0")]
-[assembly: AssemblyFileVersion("1.6.1.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 [assembly: AssemblyProduct("Relay")]
 class Relay {
  static string host, page;
  static DateTime last=DateTime.UtcNow;
+ static readonly Semaphore slots=new Semaphore(32,32);
+ static string RequestPath(Stream stream){
+  var input=new StringBuilder();
+  var deadline=Stopwatch.StartNew();
+  while(input.Length<16384 && deadline.ElapsedMilliseconds<4000){
+   int b=stream.ReadByte();
+   if(b<0)return null;
+   input.Append((char)b);
+   int n=input.Length;
+   if(b!=10||n<4||input[n-4]!='\r'||input[n-3]!='\n'||input[n-2]!='\r')continue;
+   var lines=input.ToString().Split(new[]{"\r\n"},StringSplitOptions.None);
+   var request=lines[0].Split(' ');
+   if(request.Length!=3||request[0]!="GET"||!request[2].StartsWith("HTTP/1."))return null;
+   bool found=false;
+   for(int i=1;i<lines.Length-2;i++){
+    int j=lines[i].IndexOf(':');if(j<1)return null;
+    string key=lines[i].Substring(0,j).Trim().ToLowerInvariant(),value=lines[i].Substring(j+1).Trim();
+    if(key=="host"){if(found||!String.Equals(value,host,StringComparison.OrdinalIgnoreCase))return null;found=true;}
+    if(key=="sec-fetch-site"&&value!="same-origin"&&value!="none")return null;
+    if(key=="origin"&&value!="http://"+host)return null;
+   }
+   return found?request[1]:null;
+  }
+  return null;
+ }
+ static string ReadListing(string url){
+  const int limit=8*1024*1024;
+  var original=new Uri(url);
+  var uri=original;
+  for(int hop=0;hop<=3;hop++){
+   var req=(HttpWebRequest)WebRequest.Create(uri);
+   req.AllowAutoRedirect=false;req.Timeout=10000;req.ReadWriteTimeout=8000;
+   req.UserAgent="Relay/1.0 desktop viewer";
+   using(var response=(HttpWebResponse)req.GetResponse()){
+    if((int)response.StatusCode>=300&&(int)response.StatusCode<400){
+     Uri next;
+     if(!Uri.TryCreate(uri,response.Headers["Location"],out next)||next.Scheme!="https"||
+       next.Host!=original.Host||!next.IsDefaultPort||next.UserInfo!="")throw new InvalidDataException();
+     uri=next;continue;
+    }
+    if(response.StatusCode!=HttpStatusCode.OK||response.ContentLength>limit)throw new InvalidDataException();
+    using(var source=response.GetResponseStream())
+    using(var output=new MemoryStream()){
+     byte[] buffer=new byte[32768];int n;
+     while((n=source.Read(buffer,0,buffer.Length))>0){
+      if(output.Length+n>limit)throw new InvalidDataException();
+      output.Write(buffer,0,n);
+     }
+     return Encoding.UTF8.GetString(output.ToArray());
+    }
+   }
+  }
+  throw new InvalidDataException();
+ }
  static void Serve(object client){
  using(var c=(TcpClient)client)try{
  c.ReceiveTimeout=4000;
- var s=c.GetStream(); var reader=new StreamReader(s);
- string[] line=reader.ReadLine().Split(' ');
- if(line[0]!="GET")return;
- string path=line[1], h; bool valid=false;
- for(int i=0;i<80;i++){h=reader.ReadLine(); if(h=="")break;
- if(h=="Host: "+host)valid=true;
- if(h.StartsWith("Sec-Fetch-Site: cross-site"))return;}
- if(!valid)return;
+ c.SendTimeout=4000;
+ var s=c.GetStream();
+ string path=RequestPath(s);
+ if(path==null)return;
  string data="", type="text/plain";
  if(path=="/art"){} else if(path=="/"){data=page;type="text/html";}
  else if(path=="/metrics")data=Meter.Read();
@@ -42,11 +92,19 @@ class Relay {
  if(Regex.IsMatch(path,@"^/rank/[0-9]{1,15}-[a-z0-9-]{1,150}$"))url="https://www.twitchmetrics.net/g/"+path.Substring(6);
  if(Regex.IsMatch(path,@"^/gameLive/[0-9]{1,15}$"))url="https://twitchtracker.com/games/"+path.Substring(10);
  if(url==null)return;
- using(var wc=new WebClient()){wc.Encoding=Encoding.UTF8;wc.Headers["User-Agent"]="Relay/1.0 desktop viewer";data=wc.DownloadString(url);}
+ data=ReadListing(url);
  }
  var bytes=Encoding.UTF8.GetBytes(data);
  if(path=="/art"){type="image/png";using(var art=typeof(Relay).Assembly.GetManifestResourceStream("wallpaper")){using(var memory=new MemoryStream()){art.CopyTo(memory);bytes=memory.ToArray();}}}
- var header=Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Type: "+type+"; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nCache-Control: no-store\r\nContent-Length: "+bytes.Length+"\r\n\r\n");
+ string policy="";
+ if(type=="text/html"){
+  var random=new byte[24];
+  using(var rng=System.Security.Cryptography.RandomNumberGenerator.Create())rng.GetBytes(random);
+  string nonce=Convert.ToBase64String(random);
+  bytes=Encoding.UTF8.GetBytes(data.Replace("<script>","<script nonce='"+nonce+"'>"));
+  policy="Content-Security-Policy: base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'nonce-"+nonce+"' https://player.twitch.tv https://www.youtube.com https://s.ytimg.com; frame-src https://*.twitch.tv https://*.youtube.com https://*.youtube-nocookie.com; worker-src 'none'\r\n";
+ }
+ var header=Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nConnection: close\r\nReferrer-Policy: strict-origin-when-cross-origin\r\n"+policy+"Content-Type: "+type+"; charset=utf-8\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nCache-Control: no-store\r\nContent-Length: "+bytes.Length+"\r\n\r\n");
  s.Write(header,0,header.Length);s.Write(bytes,0,bytes.Length);
  }catch(Exception){}
  }
@@ -81,7 +139,11 @@ class Relay {
  server.Start();
  if(port==48642 && args.Length==2)Meter.root=int.Parse(args[1]);
  Thread pump=new Thread(delegate(){
- try{while(true)ThreadPool.QueueUserWorkItem(Serve,server.AcceptTcpClient());}
+ try{while(true){
+  var client=server.AcceptTcpClient();
+  if(!slots.WaitOne(0)){client.Close();continue;}
+  if(!ThreadPool.QueueUserWorkItem(o=>{try{Serve(o);}finally{slots.Release();}},client)){client.Close();slots.Release();}
+ }}
  catch(SocketException){}catch(ObjectDisposedException){}
  });
  pump.IsBackground=true;pump.Start();

@@ -94,6 +94,7 @@ sealed partial class NativeWindow {
     if(run!=commentRun)return;
     var c=v.CoreWebView2;
     c.IsMuted=true;c.Settings.IsWebMessageEnabled=false;
+    c.DownloadStarting+=(s,e)=>{e.Cancel=true;};
     c.NewWindowRequested+=(s,e)=>e.Handled=true;
     c.NavigationStarting+=(s,e)=>{if(!e.Uri.StartsWith("https://www.youtube.com/watch?"))e.Cancel=true;};
     await c.AddScriptToExecuteOnDocumentCreatedAsync("if(top===window)addEventListener('play',e=>{if(e.target instanceof HTMLMediaElement)e.target.pause()},true)");

@@ -11,7 +11,7 @@ sealed partial class NativeWindow {
  string ytLast="{\"signedIn\":false,\"name\":\"\",\"avatar\":\"\",\"premium\":false}";
  static bool YtOrigin(string value){
   Uri u;
-  return Uri.TryCreate(value,UriKind.Absolute,out u)&&u.Scheme=="https"&&u.IsDefaultPort&&
+  return Uri.TryCreate(value,UriKind.Absolute,out u)&&u.Scheme=="https"&&u.IsDefaultPort&&u.UserInfo==""&&
    (u.Host=="youtube.com"||u.Host.EndsWith(".youtube.com",StringComparison.OrdinalIgnoreCase)||u.Host=="accounts.google.com"||u.Host=="myaccount.google.com");
  }
  const string YtRead=@"(()=>{let b=document.querySelector('button#avatar-btn, ytd-topbar-menu-button-renderer #avatar-btn');if(!b)return null;let im=b.querySelector('img');let name=b.getAttribute('aria-label')||'';if(/sign in/i.test(name))return null;let premium=!!document.querySelector('ytd-topbar-logo-renderer [title*=Premium], ytd-topbar-logo-renderer [aria-label*=Premium]');return {signedIn:true,name:document.querySelector('ytd-active-account-header-renderer #account-name,#account-name.ytd-active-account-header-renderer')?.textContent?.trim()||window.ytcfg?.get?.('ACCOUNT_NAME')||(/^(kontomeny|account menu|account|konto)$/i.test(name.trim())?'':name.replace(/^Account:?\s*/i,'')),avatar:im?im.src:'',premium}})()";
